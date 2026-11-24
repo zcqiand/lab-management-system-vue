@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- feat(auth): **401 单飞 refresh 拦截器（2026-11-24 refresh-token 链批 T7，spec
+  `xr-code-suite/docs/superpowers/specs/2026-11-24-refresh-token-chain-design.md`
+  R1）**——http-client.ts 镜像 react efe7f04：三参 installHttpClient +
+  response interceptor 六分支 + 单飞 inflight + _retry 守卫 + is401 门槛
+  （旧 1 参调用方行为不变，保留 vue 特有 withCredentials 注释）；auth.ts
+  refreshSessionForInterceptor + main.ts 三参接线。http-client-401 5 用例 TDD
+  红→绿；全量 8 dom 红预存在册（jsdom worker 池分布指纹）。**同步清单**：
+  rules cd8637e..db25466 / nextjs 9737a97..28e3fb4 / react efe7f04 / CT
+  1842ed2+0e544be / shared 零改动。
+
 - chore(gen): **calc 契约生成物 marker 刷新（2026-11-24 人批 evaluate 查找式批，spec
   `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-evaluate-lookup-design.md`）**——
   gen:shared 刷 marker → shared d3e9489（本仓 DTO 面零 diff，marker-only 同步；
