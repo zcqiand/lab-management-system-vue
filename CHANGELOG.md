@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- chore(gen): **calc 契约生成物 marker 刷新（2026-11-24 人批 evaluate 查找式批，spec
+  `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-evaluate-lookup-design.md`）**——
+  gen:shared 刷 marker → shared d3e9489（本仓 DTO 面零 diff，marker-only 同步；
+  vue 未消费 calc evaluate DTO 面）。门 L0-L5 exit 0。
+  **同步清单**：shared d3e9489 / rules 1e44679+2514eec / nextjs 2a7cadb / CT
+  3ca26e9 / springboot f69d9b3 / react（DTO 刷新，17 失败=在册竞态）/
+  aspnetcore 挂起待人批。
+
 - chore(gen-shared): gen-shared marker 刷新——api_synced_sha 413cb67→8c95025（shared calc 契约段 REQ-2026-043），消费侧同步免批——orval 产物零 diff，仅 marker 落盘。兄弟仓刷新批 nextjs/react/springboot 同批；aspnetcore 护栏拒刷挂账 R5（2026-11-23 人批）。
 
 - chore(gen-shared): gen-shared marker 刷新批（shared 413cb67，141 commit 契约累积漂移
