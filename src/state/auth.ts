@@ -275,6 +275,16 @@ async function doRefresh(): Promise<LoginResponse | ErrorResponse> {
   }
 }
 
+/**
+ * http-client 401 拦截器的刷新入口（main.ts installHttpClient 第三参）。
+ * 成功 = 新 access token（settleLogin 已落持久化）；失败 = null
+ * （doRefresh 失败路径已清持久化+落 ANON——复用，不另写登出）。
+ */
+export async function refreshSessionForInterceptor(): Promise<string | null> {
+  const r = await doRefresh();
+  return r && "token" in r ? r.token : null;
+}
+
 async function doSwitchTenant(req: SwitchTenantRequest): Promise<LoginResponse | ErrorResponse> {
   const current = useAuthStore().authState;
   if (current.kind !== "awaiting_tenant" && current.kind !== "authenticated") {
