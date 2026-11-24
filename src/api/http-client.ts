@@ -93,7 +93,8 @@ export function installHttpClient(
         currentOnUnauthorized !== null;
       if (!is401) return Promise.reject(error);
 
-      const config = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
+      const config = error.config as
+        (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
       const url = config?.url ?? "";
       // refresh 端点自身 401：不重入，直接落 onUnauthorized。
       if (!currentTryRefresh || !config || url.includes("/api/auth/refresh") || config._retry) {
