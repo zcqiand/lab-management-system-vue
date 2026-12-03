@@ -20,6 +20,11 @@ export const env = {
 
   // === saas（SSO 跳板仍需独立 env）===
   saasBaseUrl: readEnv("VITE_SAAS_BASE_URL", "http://localhost:5101"),
+
+  // === print 渲染服务（SPA 跨域直连，镜像 lab-react env.ts 同款）===
+  //  5215 = lab-print 端口（家族值表 docs/families/lab.md）；print 侧 CORS 白名单
+  //  已放行本仓 dev origin（print 批 8a63d0d）。
+  printApiUrl: readEnv("VITE_PRINT_API_URL", "http://localhost:5215"),
 } as const;
 
 function readEnv(key: string, fallback: string): string {

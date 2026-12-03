@@ -538,9 +538,6 @@ async function submitForm(): Promise<void> {
         await inspectionDictionaryCreateParameter({
           code,
           name,
-          // 契约 rawName/canonicalName 必填：表单只有名称一个字段，按同值派生
-          rawName: name,
-          canonicalName: name,
           unit,
           sourceType,
           sortOrder,
@@ -548,8 +545,6 @@ async function submitForm(): Promise<void> {
       } else if (mode.value.kind === "edit") {
         await inspectionDictionaryUpdateParameter(mode.value.item.code, {
           name,
-          rawName: name,
-          canonicalName: name,
           unit,
           sourceType,
           sortOrder,

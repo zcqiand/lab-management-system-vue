@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- feat(print): **报告预览 stub 升级为 print 渲染服务直连（2026-12-03，镜像 react fc6c504「docx 兜底退役→print SPA 直连」A2 形状；模板退役批挂账本批兑现）**：
+  - **ReportPreviewModal.vue 全量重写**（163 行占位 → ~380 行 print 直连）：渲染唯一路径 = print 渲染服务 5215 跨域直连三步链（manifest 反查 templateCode → schema fieldKeys flat 投影 → POST render → PDF blob iframe）；错误面逐字对齐 react——print 5xx/不可达/体不可解析=「打印服务不可达」，print 语义体 {code,message} message 原样上浮，登记面外（PDF_TEMPLATES 或 print manifest 任一不含）=「模板未登记」禁前缀推导兜底（ADR-0019 同款）；Bearer 与 axios 拦截器同源（`lab.accessToken`）；关闭即 revoke blob；打印走打印专用 iframe `contentWindow.print()`（禁降级 window.print）；`@media print` A4 打印样式随 SFC `<style>` 块。与 nextjs 差异仅在传输面（nextjs 同源薄代理 / 本仓 SPA 直连 `VITE_PRINT_API_URL`，默认 5215）。
+  - **SampleExtFieldsModal.vue 重写为 react 新 API 端口形状**（props extFields/initialExt/tagByKey/onSubmit/onCancel/loading；必填红字阻断；合并提交），`ExtFieldDefLike` 类型随件导出（reportTemplateData 共用）。
+  - **模板资产随 print 链回补**：src/data/templates（manifests + 30 inject.json——PDF_TEMPLATES 登记面 + render 投影消费）、reportTemplateSeed.ts + reportTemplateData.ts（verbatim 自 react，唯一适配 = `./SampleExtFieldsModal.vue` 带扩展名导入）。
+  - **测试**：新 pdfPreviewModal.dom.test.ts 8 例挂 M03.F09.I03（三步链载荷/Bearer 透传、999 未登记、manifest 双门、503 不可达、templatePath null、revoke 防泄漏、contentWindow.print 分流、报错态打印无操作）——red-first 走完（red.json 在册 17:06:17，redcheck 过）；extFieldsPreviewModalsButtons.dom.test.ts 重写为 react 新形状 5 例（regression-anchor 不挂 ID），老 Dialog/Table stub 断言随批退役。
+  - **契约漂移三处随批修复**（gen:shared 刷 marker d3e9489→264d764 后 vue-tsc 暴露，src/api/endpoints gitignored 故此前不可见）：InspectionParameter create/update 载荷摘 `rawName`/`canonicalName`（shared 已退役，react 零使用）、DataEntryPage 参数下拉 `p.canonicalName || p.name` → `p.name`。
+  - **人批记录**：老回归测试重写触发 phase lock 复入红、红证据不可达（测试全绿），`phase.py --to green --force` 经用户亲批亲跑（2026-12-03 17:16:21，ADR-0044 逃生通道合规使用）。
+  - 门禁全绿（gate exit 0，L0-L5；data-entry 92/92）。
+  - **同步清单**：react fc6c504（真源）/ nextjs 7262ce0（薄代理先行批）/ print 8a63d0d（CORS 白名单）——本仓为本链三前端收官件。vue 消费 print 直连 live 探针未跑（本批全 mock 测试面，live 验收归三栈联调批）。
+
 - chore(tree): **功能树镜像登记 M06.F09/M06.F10 整节 11 行（2026-12-03 三前端功能面对齐盘点批，mirror 免批通道两枚令牌，ADR-0042）**——机器 ID 全集 diff 证实本仓与 react 同缺 M06.F09（F+I01-I07）与 M06.F10（F+I01/I02）共 11 行；状态按本仓实现实录降登记为**规划**（orval report-name-interfaces/calc SDK 生成物在、UI 零消费——禁盲抄 shared 已上线，M01.F05.I01「镜像行超前于实现→L5 UI 入口硬红」自家先例），REQ 锚点 F09=REQ-2026-042/F10=REQ-2026-043（内核公式求值在 rules 仓），后续实现走 规划→开发中→GA 免批阶梯；改后三仓树 ID 全集机器 diff 相等。**人裁清单（免批通道外差异，未动）**：①M05.F01.I01/I05——nextjs 已标已废弃（2026-11-28 仪表盘退役），shared 仍=规划，本仓=规划且 SummaryPage UI 仍在；②M06.F05.I03 描述漂移——本仓行多「specimenCount 默认 1」，shared/nextjs 无（消费仓文本超前 SSOT）。门禁另批验证后补记。
 
 - chore(templates): **模板资产与预览链整体退役批（2026-12-03，用户裁「vue 全删」，镜像 nextjs 7262ce0 收尾段）**：src/data/templates 全目录（30 docx + 29 inject + manifests.ts）+ public/templates ×59 + reportTemplateData.ts + reportTemplateSeed.ts 共 121 件退役（-43206 行）。**vue 预览本就是 stub**（ReportPreviewModal 占位，模板资产零消费、docx 依赖从未装）——本批只删死资产不动行为面；print/rules 渲染接入（stub 升级为 print 直连，镜像 react A2 形状）另批挂账。**门禁全绿（gate exit 0）；shared sync-templates CONSUMERS 摘位随批另提交（shared 仓）。**

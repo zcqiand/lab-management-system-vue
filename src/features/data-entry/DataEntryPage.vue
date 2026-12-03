@@ -280,7 +280,7 @@ function onParamChange(patch: Partial<TestRecord>): void {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="p in parameters" :key="p.code" :value="p.code">
-                  {{ p.canonicalName || p.name }}
+                  {{ p.name }}
                 </SelectItem>
               </SelectContent>
             </Select>

@@ -1,7 +1,7 @@
 {
-  "api_synced_sha": "d3e948987043b8f8397890b6c03389da64f45f91",
-  "api_synced_at": "2026-11-24T09:24:56.373Z",
+  "api_synced_sha": "264d764d441be40b181097d9e566252731aa3700",
+  "api_synced_at": "2026-12-03T09:06:53.282Z",
   "api_synced_cmd": "gen-shared.ts",
-  "shared_sha": "d3e948987043b8f8397890b6c03389da64f45f91",
+  "shared_sha": "264d764d441be40b181097d9e566252731aa3700",
   "consumer_repo": "lab-management-system-vue"
 }

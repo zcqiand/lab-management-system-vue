@@ -692,7 +692,6 @@
         "output\\lab-management-system-contract-test\\tests\\samples-write.test.ts:4333 (annot)"
       ],
       "entry": [
-        "src/features/data-entry/ReportPreviewModal.vue",
         "src/features/data-entry/SampleExtFieldsModal.vue"
       ]
     },
@@ -1401,9 +1400,18 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "[M03.F09.I03] 接样单详情：报告预览按钮开弹窗"
+        "[M03.F09.I03] PDF 路径点「打印」：触发打印专用 iframe 的 contentWindow.print，不调 window.print",
+        "[M03.F09.I03] PDF_TEMPLATES 未登记的模板（999 占位）：显式「模板未登记」，不出 iframe（禁前缀推导兜底）",
+        "[M03.F09.I03] RN 无 templatePath → 「暂无报告模板」分支（不走 print、不报错）",
+        "[M03.F09.I03] print 上游 503 → 弹窗显式报错「打印服务不可达」（不静默降级、不出 iframe）",
+        "[M03.F09.I03] 关闭弹窗后 blob URL 被 revoke（防泄漏）",
+        "[M03.F09.I03] 报错态（登记面外模板）点「打印」：无操作，不降级整页 window.print()",
+        "[M03.F09.I03] 接样单详情：报告预览按钮开弹窗",
+        "[M03.F09.I03] 登记面内（110）但 print manifest 无登记：显式「模板未登记」（print 登记面是第二道门）",
+        "[M03.F09.I03] 试点模板：三步链直连 print → 渲染 iframe（blob URL），render 载荷带 templateCode 且 Bearer 透传"
       ],
       "entry": [
+        "src/features/data-entry/ReportPreviewModal.vue",
         "src/features/receipts/ReceiptDetail.vue"
       ]
     },
