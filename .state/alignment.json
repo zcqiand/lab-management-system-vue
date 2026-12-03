@@ -3,8 +3,8 @@
   "project": "lab-management-system-vue",
   "functions": {
     "modules": 7,
-    "features": 26,
-    "items": 160
+    "features": 28,
+    "items": 169
   },
   "warnings_total": 236,
   "warnings": {
@@ -2477,6 +2477,116 @@
       "designs": [],
       "tests": [
         "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:13025 (annot)"
+      ],
+      "entry": []
+    },
+    "M06.F09.I01": {
+      "name": "界面列表",
+      "status": "规划",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:1450 (annot)"
+      ],
+      "entry": []
+    },
+    "M06.F09.I02": {
+      "name": "界面详情",
+      "status": "规划",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:2624 (annot)"
+      ],
+      "entry": []
+    },
+    "M06.F09.I03": {
+      "name": "创建界面",
+      "status": "规划",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:1190 (annot)"
+      ],
+      "entry": []
+    },
+    "M06.F09.I04": {
+      "name": "更新界面",
+      "status": "规划",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:2366 (annot)"
+      ],
+      "entry": []
+    },
+    "M06.F09.I05": {
+      "name": "删除界面",
+      "status": "规划",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:3061 (annot)"
+      ],
+      "entry": []
+    },
+    "M06.F09.I06": {
+      "name": "报告名称↔界面 link",
+      "status": "规划",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:3720 (annot)"
+      ],
+      "entry": []
+    },
+    "M06.F09.I07": {
+      "name": "报告名称↔界面 unlink",
+      "status": "规划",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:4676 (annot)"
+      ],
+      "entry": []
+    },
+    "M06.F10.I01": {
+      "name": "公式求值",
+      "status": "规划",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "output\\lab-management-system-contract-test\\tests\\calc.test.ts:10148 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\calc.test.ts:2198 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\calc.test.ts:6884 (annot)"
+      ],
+      "entry": []
+    },
+    "M06.F10.I02": {
+      "name": "检测记录复现",
+      "status": "规划",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "output\\lab-management-system-contract-test\\tests\\calc.test.ts:5783 (annot)"
       ],
       "entry": []
     }
