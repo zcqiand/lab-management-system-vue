@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- chore(templates): **模板资产与预览链整体退役批（2026-12-03，用户裁「vue 全删」，镜像 nextjs 7262ce0 收尾段）**：src/data/templates 全目录（30 docx + 29 inject + manifests.ts）+ public/templates ×59 + reportTemplateData.ts + reportTemplateSeed.ts 共 121 件退役（-43206 行）。**vue 预览本就是 stub**（ReportPreviewModal 占位，模板资产零消费、docx 依赖从未装）——本批只删死资产不动行为面；print/rules 渲染接入（stub 升级为 print 直连，镜像 react A2 形状）另批挂账。**门禁全绿（gate exit 0）；shared sync-templates CONSUMERS 摘位随批另提交（shared 仓）。**
+- chore(templates): **sync-templates 回放（2026-12-03，shared 5e162ae 随批）**：docx ×58（src+public 全量 29×2）陈旧副本对齐 shared 单源——84150f7「docx 源修复批」起只回放 nextjs 的积欠收口；inject 110 两份本仓 ④ 批已 repoint 与 shared 同字节、sync 零触碰。门禁全绿（vue 测试 mock 自含，不受 docx 副本字节影响）。
 - fix(templates): **110 报告死源 repoint + 102/106 在途镜像回放收口（2026-12-03，④收帐项随批，真源=nextjs 同名批）**：①死源 repoint×2——110-2 密封材料 p3「拉伸粘结性（MPa）」行 ×3 格 `param:IP-0023` → `param:IP-0757`（拆码正典：IP-0757 最大拉伸强度 + IP-0017 断裂伸长率复用）；110-4 涂料 p7「低柔度」行 ×3 格 `param:IP-0012` → `param:IP-0022`（批R49 摘除在册码）。src 真源×2 + public 分发×2 + manifests.ts 手工六行（**本仓 gen-template-index.mjs 输出形状与入库版不一致（无 prettier 收敛段），禁跑后整文件 28k 行重写——只手工 patch 参数行**，nextjs 侧已硬编码 PDF_TEMPLATES+内联 prettier，形状收敛归镜像回放批另议）。②在途欠账收口——src 的 102 钢筋力学（record:IP-0097→IP-0151）与 106 外加剂（param:IP-0564→IP-0751/IP-0752）两文件系此前批次改了 src 未提交未同步 public 的在途改动（git 全史零命中，与 nextjs 已提交真源逐字节同形核证），随批 gen-index 同步 public 后一并提交。门禁全绿。
 - feat(auth): **401 单飞 refresh 拦截器（2026-11-24 refresh-token 链批 T7，spec
   `xr-code-suite/docs/superpowers/specs/2026-11-24-refresh-token-chain-design.md`
