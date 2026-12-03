@@ -266,7 +266,8 @@
       "designs": [],
       "tests": [
         "output\\lab-management-system-contract-test\\tests\\auth-me.test.ts:644 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:518 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1315 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:972 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:1640 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:3089 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:4881 (annot)",
@@ -280,7 +281,7 @@
         "output\\lab-management-system-contract-test\\tests\\summary.test.ts:1977 (annot)",
         "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:1331 (annot)",
         "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:6211 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:3190 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:4142 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:1037 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records.test.ts:2104 (annot)"
       ],
@@ -346,8 +347,8 @@
         "[M01.F04.I02] authenticated 态拉取 /auth/permissions 并供 hasPermission 判断",
         "[M01.F04.I02] 非 authenticated 态 hasPermission 恒 false",
         "output\\lab-management-system-contract-test\\tests\\auth-read.test.ts:1047 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1883 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:3843 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:6385 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:8867 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:3455 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:2879 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:3616 (annot)",
@@ -403,6 +404,7 @@
       "tests": [
         "[M01.F05.I01] login 单租户 → 直进 authenticated + token 双 key 持久化",
         "[M01.F05.I01] login 失败 → 停在 anonymous，ErrorResponse 返回",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:958 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth.test.ts:1310 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth.test.ts:394 (path)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:1254 (annot)",
@@ -434,7 +436,7 @@
         "[M01.F05.I02] onChange 契约：状态转移触发订阅 + unsub 停止",
         "[M01.F05.I02] token 失效（me 401 + refresh 401）→ 退 anonymous + 清 token",
         "output\\lab-management-system-contract-test\\tests\\auth-read.test.ts:4261 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1336 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:5364 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:4067 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:8707 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:3708 (annot)",
@@ -478,7 +480,8 @@
       "tests": [
         "[M01.F05.I04] AppShell 侧栏底部渲染「退出登录」按钮 + data-fn 锚点",
         "[M01.F05.I04] logout → anonymous + 全部持久化 key 清空",
-        "[M01.F05.I04] 点击登出 → POST /api/auth/logout + 落 anonymous + 跳 /login"
+        "[M01.F05.I04] 点击登出 → POST /api/auth/logout + 落 anonymous + 跳 /login",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:989 (annot)"
       ],
       "entry": [
         "src/components/app/AppShell.vue"
@@ -932,7 +935,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:19988 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:19888 (annot)"
       ],
       "entry": []
     },
@@ -1545,7 +1548,7 @@
       "tests": [
         "[M04.F07.I04] 规格维护：行内删除按钮开确认弹窗",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:7315 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:8652 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:8552 (annot)"
       ],
       "entry": [
         "src/pages/SpecificationsPage.vue"
@@ -1579,7 +1582,7 @@
       "tests": [
         "[M04.F08.I02] 等级维护：新建按钮开弹窗",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:7975 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:9350 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:9250 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:7299 (annot)"
       ],
       "entry": [
@@ -1614,7 +1617,7 @@
       "tests": [
         "[M04.F08.I04] 等级维护：行内删除按钮开确认弹窗",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:8616 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:10021 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:9921 (annot)"
       ],
       "entry": [
         "src/pages/GradesPage.vue"
@@ -1892,7 +1895,7 @@
       "tests": [
         "[M06.F02.I01][M06.F02.I02] F02 新建按钮 + 行内 编辑/删除 按钮",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:9386 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:10944 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:10844 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:9595 (annot)"
       ],
       "entry": [
@@ -1908,7 +1911,7 @@
       "designs": [],
       "tests": [
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:10051 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:11637 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:11537 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:10271 (annot)"
       ],
       "entry": []
@@ -1921,7 +1924,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:12450 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:12350 (annot)"
       ],
       "entry": []
     },
@@ -2203,7 +2206,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:17028 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:16928 (annot)"
       ],
       "entry": []
     },
@@ -2215,7 +2218,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:17735 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:17635 (annot)"
       ],
       "entry": []
     },
@@ -2227,7 +2230,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:19313 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:19213 (annot)"
       ],
       "entry": []
     },
@@ -2361,7 +2364,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:14697 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:14597 (annot)"
       ],
       "entry": []
     },
@@ -2373,7 +2376,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:15504 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:15404 (annot)"
       ],
       "entry": []
     },
@@ -2473,7 +2476,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:13125 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:13025 (annot)"
       ],
       "entry": []
     }

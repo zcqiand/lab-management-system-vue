@@ -1,32 +1,20 @@
 {
   "schema": 1,
   "project": "lab-management-system-vue",
-  "current_task": "REQ-2026-020 M05.F01 仪表盘 I03/I04 已上线待人工验收（d947958 已推）——vue 侧机器规划推进完结",
+  "current_task": "refresh-token 链批收官（2026-11-24 人批，spec 2026-11-24-refresh-token-chain-design.md）",
   "done": [
-    "T1 548e0ce：REQ-2026-020 + 树 I03/I04 推进开发中（mirror --apply sha=9f9692ad46ebbee3）+ 设计映射 2 行 + 台账 + 测试先行（red：[M05.F01.I03]/[I04] 两新测红）",
-    "T2/T3 d947958：SummaryList.vue 补 I03 三卡 + I04 六段漏斗（funnelTotal computed）；pageLoading fixture 按契约补齐；全门绿 vitest 35 文件 + trace 118/inert 0/I03×1/I04×1 + gate EXIT=0"
+    "T7：401 单飞 refresh 拦截器（http-client.ts 镜像 react efe7f04：三参 + 六分支 + 单飞 + _retry + is401 门槛；auth.ts refreshSessionForInterceptor + main.ts 三参接线），commit 1f8956d + 2d5f633（prettier）+ e489f9b（CHANGELOG）",
+    "http-client-401 5 用例 TDD 红→绿；门 L0-L5 exit 0 全绿",
+    "全量 8 dom 红定性链在册（jsdom worker 池分布指纹，隔离 127/127 绿）"
   ],
-  "next": [
-    "REQ-2026-020 人工验收后 GA 翻转 I03/I04（凭 REQ 内人工验收通过记录）",
-    "机器侧规划推进下一仓：springboot M05.F01.I03+I04（镜像 fastapi/aspnetcore 服务端实现）"
-  ],
-  "open_questions": [
-    "gate.py --all exit 2：saas family-env.json members 仍列 msw 但本地无仓——删 member 还是建仓，需人裁",
-    "批次 1+2 改动何时提交、按什么粒度分组"
-  ],
+  "next": "无——本批 vue 侧收官；push 待用户指令",
+  "open_questions": [],
   "dont": [
-    "trace 过期会让 L5 报假引用——gate 前必要时 TRACE_MAP=1 npx --no vitest run 重生成；但隔离复跑部分文件时带 TRACE_MAP=1 会把 trace 覆盖成部分版",
-    "vitest 并发全量跑有 10s testTimeout 轮换假红——串行或限并发",
-    "it() 标题禁写 Mxx.Fxx.Ixx 字面"
+    "vue 全量 vitest 带 dom 池时负载脆弱——加一个测试文件就可能翻 8 个顺序敏感 dom 超时红；定性先做「去掉新文件」对照再逐个隔离",
+    "镜像测试改写请求 URL 时 route match 谓词必须同步改——endsWith 锚最稳",
+    "rest 解构弃键 `_omit` 撞 eslint no-unused-vars——改 delete"
   ],
   "active_branch": "master",
-  "last_session_at": "2026-09-21",
-  "last_session_summary": "终审 M1 勘误：directive 实移除 4 条（账面 35 系警告计数口径漂移）",
-  "last_gate": {
-    "result": "EXIT=0 全绿",
-    "tests": "35 文件",
-    "trace_tests": 118,
-    "inert": 0,
-    "note": "软告警不阻断"
-  }
+  "last_session_at": "2026-11-25",
+  "last_session_summary": "T7 拦截器镜像收官，门 L0-L5 全绿"
 }
