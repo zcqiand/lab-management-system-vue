@@ -14,14 +14,16 @@ import DropdownMenuItem from "@/components/ui/DropdownMenuItem.vue";
 import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel.vue";
 import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator.vue";
 import {
-  KNOWN_BACKENDS,
+  knownBackendsFor,
   getActiveBackend,
   setBackendOverride,
   type BackendMode,
 } from "@/api/backend-config";
 import { clearPersistedSession } from "@/state/auth";
 
-// 挂载时读一次即可：整页刷新是切换的唯一出口，不存在运行中变位
+// 挂载时读一次即可：整页刷新是切换的唯一出口，不存在运行中变位。
+// 候选表按构建档取（2026-12-04 人裁：prod 构建显示家族域名，禁 localhost）
+const backends = knownBackendsFor(import.meta.env.PROD === true);
 const active = getActiveBackend();
 const switching = ref(false);
 
@@ -52,7 +54,7 @@ function onPick(mode: BackendMode): void {
     <DropdownMenuLabel>后端（运行时切换）</DropdownMenuLabel>
     <DropdownMenuSeparator />
     <DropdownMenuItem
-      v-for="b in KNOWN_BACKENDS"
+      v-for="b in backends"
       :key="b.mode"
       :testid="`backend-option-${b.mode}`"
       :class="b.mode === active.mode ? 'bg-accent' : 'cursor-pointer'"

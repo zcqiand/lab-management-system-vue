@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- fix(ui): **后端切换器 prod 构建显示家族域名（2026-12-04 人裁：扩容七栈+禁 localhost，镜像 react 同批）**——`KNOWN_BACKENDS` 收窄为 dev 表，新增纯函数 `knownBackendsFor(isProd)`（prod=`https://lab-<stack>.xiangru.uk` 家族域名表），`getActiveBackend` override 命中按 `import.meta.env.PROD` 选表，`BackendSwitcher.vue` 候选列表同切。注册表扩容三→七：nextjs/aspnetcore/springboot/rails/fastapi/laravel/go（入列判据=CT TARGETS 全契约管理后端 + prod 域名探活 2026-12-04 实测全过；不入列挂账：kotlin/ktor 契约缺面、django 未进 deploy 链、rules 五域服务、print 渲染器）。裁定背景与探针矩阵见 react CHANGELOG 同日条。
 - feat(print): **报告预览 stub 升级为 print 渲染服务直连（2026-12-03，镜像 react fc6c504「docx 兜底退役→print SPA 直连」A2 形状；模板退役批挂账本批兑现）**：
   - **ReportPreviewModal.vue 全量重写**（163 行占位 → ~380 行 print 直连）：渲染唯一路径 = print 渲染服务 5215 跨域直连三步链（manifest 反查 templateCode → schema fieldKeys flat 投影 → POST render → PDF blob iframe）；错误面逐字对齐 react——print 5xx/不可达/体不可解析=「打印服务不可达」，print 语义体 {code,message} message 原样上浮，登记面外（PDF_TEMPLATES 或 print manifest 任一不含）=「模板未登记」禁前缀推导兜底（ADR-0019 同款）；Bearer 与 axios 拦截器同源（`lab.accessToken`）；关闭即 revoke blob；打印走打印专用 iframe `contentWindow.print()`（禁降级 window.print）；`@media print` A4 打印样式随 SFC `<style>` 块。与 nextjs 差异仅在传输面（nextjs 同源薄代理 / 本仓 SPA 直连 `VITE_PRINT_API_URL`，默认 5215）。
   - **SampleExtFieldsModal.vue 重写为 react 新 API 端口形状**（props extFields/initialExt/tagByKey/onSubmit/onCancel/loading；必填红字阻断；合并提交），`ExtFieldDefLike` 类型随件导出（reportTemplateData 共用）。
