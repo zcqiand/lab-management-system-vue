@@ -7,11 +7,14 @@
 //   3. 数据获取走全局 axios（http-client.ts 已装 baseUrl + Bearer 拦截器）
 //   4. 弹窗 ConfirmModal → ConfirmDialog（Teleport to body，1:1 API）
 //
-// 功能 ID：
+// 功能 ID（2026-12-05 REQ-2026-043 锚位重排：新建=I03 创建 / 编辑=I04 更新 /
+// 删除=I05 删除 / 过滤器=I11 新树行；提交按钮不挂页面锚——act 端点 M03.F01.I08
+// 页面级消费，nextjs/react FlowStagePage 同形不挂 data-fn）：
 //   M03.F01.I01 列表（行 data-fn）
-//   M03.F01.I02 新建/编辑（按钮 data-fn + @entry）
-//   M03.F01.I03 删除（按钮 data-fn）
-//   M03.F01.I04 提交（按钮 data-fn，调 /api/receipts/receiving/act 推进状态机）
+//   M03.F01.I03 新建（按钮 data-fn + @entry）
+//   M03.F01.I04 编辑（按钮 data-fn）
+//   M03.F01.I05 删除（按钮 data-fn）
+//   M03.F01.I11 三态过滤器（Select data-fn + @entry）
 import { computed, onMounted, reactive, ref } from "vue";
 import {
   receiptsActFlowReceiving,
@@ -252,11 +255,11 @@ function alertError(msg: string): void {
     <!-- @entry M03.F01.I01 接样管理列表页 -->
     <PageHeader title="接样管理" description="接样单登记、提交与流程推进">
       <template #actions>
-        <!-- @entry M03.F01.I02 新建接样按钮 -->
+        <!-- @entry M03.F01.I03 新建接样按钮（创建接口，REQ-2026-043 重排） -->
         <Button
           variant="default"
           class="bg-info hover:bg-info/90"
-          data-fn="M03.F01.I02"
+          data-fn="M03.F01.I03"
           @click="openCreate"
         >
           新建接样
@@ -265,7 +268,8 @@ function alertError(msg: string): void {
     </PageHeader>
 
     <div class="mb-4 flex gap-2">
-      <Select v-model="flowFilter" data-fn="M03.F03.I15">
+      <!-- @entry M03.F01.I11 三态过滤器（REQ-2026-043 新树行，接样页语义正主；越界旧锚退役） -->
+      <Select v-model="flowFilter" data-fn="M03.F01.I11">
         <SelectTrigger aria-label="流程状态筛选" class="w-40">
           <SelectValue placeholder="全部状态" />
         </SelectTrigger>
@@ -335,22 +339,24 @@ function alertError(msg: string): void {
               {{ (r.createdAt ?? "").slice(0, 10) }}
             </TableCell>
             <TableCell class="space-x-1 px-4 py-2 text-right whitespace-nowrap">
+              <!-- 提交调 /api/receipts/receiving/act（M03.F01.I08 页面级消费），不挂页面锚 -->
               <Button
                 v-if="r.flowStatus === 'receiving'"
                 size="sm"
                 variant="outline"
                 :disabled="submitting === r.id"
-                data-fn="M03.F01.I04"
                 @click="handleSubmitReceipt(r.id)"
               >
                 提交
               </Button>
-              <Button size="sm" variant="outline" @click="openEdit(r)"> 编辑 </Button>
+              <Button size="sm" variant="outline" data-fn="M03.F01.I04" @click="openEdit(r)">
+                编辑
+              </Button>
               <Button
                 v-if="r.flowStatus === 'receiving'"
                 variant="link"
                 class="text-destructive hover:underline"
-                data-fn="M03.F01.I03"
+                data-fn="M03.F01.I05"
                 @click="deleteTarget = r"
               >
                 删除

@@ -91,6 +91,59 @@ describe("M03.F02 任务分配", () => {
     const h2 = wrapper.findAll("h2").find((h) => h.text().includes("任务安排 —"));
     expect(h2).toBeTruthy();
   });
+
+  // M03.F02.I03 任务取消（2026-12-05 人裁回活，镜像 nextjs/react 同批）。
+  // handler 有状态化（镜像 5b3a36f）：PUT 清空后 GET 回未分配行，
+  // 断言「待安排」占位回归 + 取消按钮随 assigneeName 空串消失（空串非 nullish，
+  // v-if 走 falsy 语义）。
+  fnTest(
+    ["M03.F02.I03"],
+    "取消任务：PUT /api/receipts/{id}/task assigneeName='' 清空分配，行回『待安排』",
+    async () => {
+      let assigned = true;
+      vi.mocked(axios.get).mockImplementation(async () => {
+        const row = assigned
+          ? {
+              ...RECEIPTS_IN_TASK_ASSIGNMENT[0],
+              assigneeName: "张三",
+              assigneeId: "u-张三",
+              plannedTestDate: "2026-07-10",
+            }
+          : { ...RECEIPTS_IN_TASK_ASSIGNMENT[0] };
+        return { data: wrapList([row]) } as never;
+      });
+      vi.mocked(axios.put).mockImplementation(async () => {
+        assigned = false;
+        return { data: { assigneeName: "" } } as never;
+      });
+      const { default: TaskAssignmentList } =
+        await import("@/features/task-assignment/TaskAssignmentList.vue");
+      const wrapper = mountWithProviders(TaskAssignmentList, { global: MOUNT_GLOBAL });
+      await flushPromises();
+      await new Promise((r) => setTimeout(r, 50));
+      await flushPromises();
+
+      // 已安排行才渲染「取消任务」（未分配行只有「安排」）
+      const cancelBtn = wrapper.findAll("button").find((b) => b.text() === "取消任务");
+      expect(cancelBtn).toBeTruthy();
+      expect(wrapper.text()).toContain("张三");
+
+      await cancelBtn!.trigger("click");
+      await flushPromises();
+      await new Promise((r) => setTimeout(r, 50));
+      await flushPromises();
+
+      // 任务字段走契约专用端点 PUT /api/receipts/{id}/task（orval 三参形状）
+      expect(vi.mocked(axios.put)).toHaveBeenCalledWith(
+        "/api/receipts/RECEIPT-002/task",
+        expect.objectContaining({ assigneeName: "" }),
+        undefined,
+      );
+      // 清空后：人员列回「待安排」占位 + 取消按钮消失（行保持可再安排）
+      expect(wrapper.text()).toContain("待安排");
+      expect(wrapper.findAll("button").find((b) => b.text() === "取消任务")).toBeUndefined();
+    },
+  );
 });
 // Phase 1.2b Button 迁移回归锚（不挂功能 ID，工程设施测试）。
 // 锁：<Button> 底层仍是 <button>（原 findAll("button") selector 零回归）、

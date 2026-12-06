@@ -5,7 +5,8 @@
 //
 // 功能 ID：
 //   M03.F02.I01 任务分配队列（页面 @entry）
-//   M03.F02.I01 安排按钮（data-fn，调 PUT /receipts/:id 更新 assignee + plannedDate）
+//   M03.F02.I01 安排按钮（data-fn，调 PUT /receipts/:id/task 更新 assignee + plannedDate）
+//   M03.F02.I03 取消任务按钮（data-fn，调 PUT /receipts/:id/task assigneeName='' 清空分配）
 import { computed, onMounted, ref } from "vue";
 import { receiptsAssignTask, receiptsListReceipts } from "@/api/endpoints/receipts/receipts";
 import type { SampleReceipt } from "@/api/endpoints/model";
@@ -95,6 +96,19 @@ async function handleSave(): Promise<void> {
     saving.value = false;
   }
 }
+
+// 任务取消——M03.F02.I03：清空 assigneeName/assigneeId/plannedTestDate，回到未分配态。
+// 任务字段走契约专用端点 PUT /api/receipts/{id}/task（UpdateSampleReceiptRequest
+// 不含 assignee* 字段）。2026-12-05 人裁回活（镜像 nextjs/react 同批）；
+// 失败须有反馈（2026-12-05 人裁 UX 缺口：直动作失败无 catch 静默），行保持已安排态可重试。
+async function handleCancelAssign(r: SampleReceipt): Promise<void> {
+  try {
+    await receiptsAssignTask(r.id, { assigneeName: "" });
+    await load();
+  } catch (e) {
+    if (typeof globalThis.alert === "function") globalThis.alert((e as Error).message);
+  }
+}
 </script>
 
 <template>
@@ -151,6 +165,16 @@ async function handleSave(): Promise<void> {
             <TableCell class="px-4 py-2 text-right whitespace-nowrap">
               <Button variant="outline" size="sm" data-fn="M03.F02.I01" @click="openAssign(r)">
                 安排
+              </Button>
+              <!-- @entry M03.F02.I03 任务取消（已安排的接样单「取消任务」按钮，清空 assignee + plannedTestDate） -->
+              <Button
+                v-if="r.assigneeName"
+                variant="link"
+                class="text-destructive hover:underline"
+                data-fn="M03.F02.I03"
+                @click="handleCancelAssign(r)"
+              >
+                取消任务
               </Button>
             </TableCell>
           </TableRow>

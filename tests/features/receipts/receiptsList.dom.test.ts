@@ -1,4 +1,6 @@
-// M03.F01.I01 / I02 / I03 / I04 — 接样管理 smoke
+// M03.F01.I01 / I03 / I04 / I05 / I11 — 接样管理 smoke
+//（锚位 2026-12-05 REQ-2026-043 重排：新建=I03/编辑=I04/删除=I05/过滤器=I11；
+// 提交按钮不挂页面锚——act 端点 I08 页面级消费，peers 同形）
 //
 // 镜像 react 仓 tests/features/receipts/receiptsList.dom.test.tsx 4 个 fnTest。
 // vue 仓不挂 msw，用 vi.mock('axios') 拦截；fixture 数据走内联字面量（同 react 仓 contracts/receipts）。
@@ -114,7 +116,7 @@ describe("M03.F01 接样管理", () => {
     expect(wrapper.text()).toContain("WT-2026-002");
   });
 
-  fnTest(["M03.F01.I02"], "接样管理：新建按钮开弹窗（标题『新建接样』）", async () => {
+  fnTest(["M03.F01.I03"], "接样管理：新建按钮开弹窗（标题『新建接样』）", async () => {
     const { default: ReceiptsList } = await import("@/features/receipts/ReceiptsList.vue");
     const wrapper = mountWithProviders(ReceiptsList, { global: MOUNT_GLOBAL });
     await flushPromises();
@@ -133,7 +135,7 @@ describe("M03.F01 接样管理", () => {
     expect(wrapper.find(`#${titleId}`).text()).toContain("新建接样");
   });
 
-  fnTest(["M03.F01.I03"], "接样管理：行内删除按钮开确认弹窗（标题『删除接样』）", async () => {
+  fnTest(["M03.F01.I05"], "接样管理：行内删除按钮开确认弹窗（标题『删除接样』）", async () => {
     const { default: ReceiptsList } = await import("@/features/receipts/ReceiptsList.vue");
     const wrapper = mountWithProviders(ReceiptsList, { global: MOUNT_GLOBAL });
     await flushPromises();
@@ -149,46 +151,44 @@ describe("M03.F01 接样管理", () => {
     expect(dialog.text()).toContain("删除接样");
   });
 
-  fnTest(
-    ["M03.F01.I04"],
-    "接样管理：提交按钮调用 /api/receipts/receiving/act 推送状态机（receiving → task_assignment）",
-    async () => {
-      const { default: ReceiptsList } = await import("@/features/receipts/ReceiptsList.vue");
-      const wrapper = mountWithProviders(ReceiptsList, { global: MOUNT_GLOBAL });
-      await flushPromises();
-      await new Promise((r) => setTimeout(r, 50));
-      await flushPromises();
-      // ADR-0019：operator 取自 authenticated 态 user.username（不许 demo 字面量兜底）
-      const { useAuthStore } = await import("@/state/auth");
-      useAuthStore().authState = {
+  // 提交按钮不再挂页面锚（REQ-2026-043：act 端点 I08 页面级消费，nextjs/react
+  // FlowStagePage 同形不挂 data-fn），本测试随之降级为工程设施回归（不进 trace）。
+  it("接样管理：提交按钮调用 /api/receipts/receiving/act 推送状态机（receiving → task_assignment）", async () => {
+    const { default: ReceiptsList } = await import("@/features/receipts/ReceiptsList.vue");
+    const wrapper = mountWithProviders(ReceiptsList, { global: MOUNT_GLOBAL });
+    await flushPromises();
+    await new Promise((r) => setTimeout(r, 50));
+    await flushPromises();
+    // ADR-0019：operator 取自 authenticated 态 user.username（不许 demo 字面量兜底）
+    const { useAuthStore } = await import("@/state/auth");
+    useAuthStore().authState = {
+      kind: "authenticated",
+      value: {
         kind: "authenticated",
-        value: {
-          kind: "authenticated",
-          user: { id: "USER-001", username: "zhangsan" },
-          tenant: { tenantId: "TENANT-001", code: "LAB", name: "实验室", roleIds: [] },
-          permissions: [],
-          tokenExpiresAt: Date.now() + 30 * 60 * 1000,
-        },
-      };
-      vi.mocked(axios.post).mockImplementation(async () => {
-        return { data: [{ id: "RECEIPT-001", ok: true, flowStatus: "task_assignment" }] } as never;
-      });
-      const submitBtn = wrapper.findAll("button").find((b) => b.text() === "提交");
-      expect(submitBtn).toBeTruthy();
-      await submitBtn!.trigger("click");
-      await flushPromises();
-      // orval 具名函数按 (url, body, options) 三参调 axios.post（options=undefined）
-      expect(vi.mocked(axios.post)).toHaveBeenCalledWith(
-        "/api/receipts/receiving/act",
-        expect.objectContaining({
-          action: "submit",
-          ids: ["RECEIPT-001"],
-          operator: "zhangsan",
-        }),
-        undefined,
-      );
-    },
-  );
+        user: { id: "USER-001", username: "zhangsan" },
+        tenant: { tenantId: "TENANT-001", code: "LAB", name: "实验室", roleIds: [] },
+        permissions: [],
+        tokenExpiresAt: Date.now() + 30 * 60 * 1000,
+      },
+    };
+    vi.mocked(axios.post).mockImplementation(async () => {
+      return { data: [{ id: "RECEIPT-001", ok: true, flowStatus: "task_assignment" }] } as never;
+    });
+    const submitBtn = wrapper.findAll("button").find((b) => b.text() === "提交");
+    expect(submitBtn).toBeTruthy();
+    await submitBtn!.trigger("click");
+    await flushPromises();
+    // orval 具名函数按 (url, body, options) 三参调 axios.post（options=undefined）
+    expect(vi.mocked(axios.post)).toHaveBeenCalledWith(
+      "/api/receipts/receiving/act",
+      expect.objectContaining({
+        action: "submit",
+        ids: ["RECEIPT-001"],
+        operator: "zhangsan",
+      }),
+      undefined,
+    );
+  });
 });
 
 // Phase 1.2a Button 迁移回归锚（不挂功能 ID，工程设施测试）。
@@ -208,7 +208,7 @@ describe("Phase 1.2a — ReceiptsList 列表 <Button> 原语回归", () => {
     await new Promise((r) => setTimeout(r, 50));
     await flushPromises();
 
-    const create = lastWrapper.find('button[data-fn="M03.F01.I02"]');
+    const create = lastWrapper.find('button[data-fn="M03.F01.I03"]');
     expect(create.exists()).toBe(true);
     expect(create.classes()).toContain("inline-flex");
     // 调用方覆盖：blue 替代 primary
@@ -224,11 +224,13 @@ describe("Phase 1.2a — ReceiptsList 列表 <Button> 原语回归", () => {
     await new Promise((r) => setTimeout(r, 50));
     await flushPromises();
 
-    const submit = lastWrapper.find('button[data-fn="M03.F01.I04"]');
-    expect(submit.exists()).toBe(true);
+    // 提交按钮不挂 data-fn（REQ-2026-043），按文案找；disabled 仍须落到真实 <button>
+    const submit = lastWrapper.findAll("button").find((b) => b.text() === "提交");
+    expect(submit).toBeTruthy();
+    expect(submit!.attributes("data-fn")).toBeUndefined();
     // CVA size=sm h-8 + variant=outline 都在
-    expect(submit.classes()).toContain("h-8");
-    expect(submit.classes()).toContain("border");
+    expect(submit!.classes()).toContain("h-8");
+    expect(submit!.classes()).toContain("border");
   });
 });
 
@@ -342,15 +344,15 @@ describe("Phase 2a-3 — ReceiptsList 列表 <Table> 原语回归", () => {
     await new Promise((r) => setTimeout(r, 50));
     await flushPromises();
 
-    // 提交按钮（receiving 行才有；fixture RECEIPT-001 是 receiving）
-    const submit = lastWrapper.find('button[data-fn="M03.F01.I04"]');
-    expect(submit.exists()).toBe(true);
-    const submitCell = submit.element.parentElement;
+    // 提交按钮（receiving 行才有；fixture RECEIPT-001 是 receiving）不挂 data-fn，按文案找
+    const submit = lastWrapper.findAll("button").find((b) => b.text() === "提交");
+    expect(submit).toBeTruthy();
+    const submitCell = submit!.element.parentElement;
     expect(submitCell).not.toBeNull();
     expect(submitCell!.getAttribute("role")).toBe("cell");
 
-    // 删除按钮（同样仅 receiving 行）
-    const del = lastWrapper.find('button[data-fn="M03.F01.I03"]');
+    // 删除按钮（同样仅 receiving 行）——REQ-2026-043 删除=I05
+    const del = lastWrapper.find('button[data-fn="M03.F01.I05"]');
     expect(del.exists()).toBe(true);
     const delCell = del.element.parentElement;
     expect(delCell).not.toBeNull();
@@ -473,7 +475,7 @@ describe("Phase 2d-2 — ReceiptsList <Select> + <Label> 配对回归", () => {
 // 锁「换底座后新拿到的东西」+「@entry / data-fn 这类 L5 锚点没被结构改动吞掉」。
 // 关键点：
 //   - 两个弹窗分别锁（标题不同：新建 vs 编辑），避免「共用 div[role=dialog]」互相掩护
-//   - M03.F01.I02 锚点：页头「新建接样」+ 弹窗内「创建」按钮都挂同 data-fn；
+//   - M03.F01.I03 锚点：页头「新建接样」+ 弹窗内「创建」按钮都挂同 data-fn；
 //     弹窗内必须恰好 1 个，且 class 仍走 <Button> CVA（class*=inline-flex）
 describe("Phase 2e-3 — ReceiptsList 新建/编辑弹窗走 Dialog 底座", () => {
   async function openCreate(): Promise<VueWrapper> {
@@ -522,10 +524,10 @@ describe("Phase 2e-3 — ReceiptsList 新建/编辑弹窗走 Dialog 底座", () 
     const w = await openCreate();
 
     // 弹窗内那个是「保存」按钮，无 data-fn（@entry 在批量键，I02 是行级）；
-    // 锚测改锁：M03.F01.I02 在页头「新建接样」按钮上 —— 必须仍落在真实 button。
+    // 锚测改锁：M03.F01.I03 在页头「新建接样」按钮上 —— 必须仍落在真实 button。
     // 弹窗结构不能吞掉页头锚点。
     const headerBtn = w
-      .findAll('button[data-fn="M03.F01.I02"]')
+      .findAll('button[data-fn="M03.F01.I03"]')
       .find((b) => b.text() === "新建接样");
     expect(headerBtn).toBeTruthy();
     expect(headerBtn!.element.tagName).toBe("BUTTON");

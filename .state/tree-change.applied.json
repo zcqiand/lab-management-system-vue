@@ -1,65 +1,18 @@
 {
   "schema": 1,
-  "mirror": true,
   "approved": false,
-  "base_sha": "63db283eef4f45b9",
-  "summary": "镜像登记 M06.F09/M06.F10 批之二：9 条 I 行（两条 F 行已随首枚令牌落仓）；状态按本仓实现实录降登记为规划（orval SDK 生成物在、UI 零消费——禁盲抄 shared 已上线，vue M01.F05.I01 L5 硬红先例），后续实现走 规划→开发中→GA 免批阶梯",
+  "base_sha": "85510054502aff6c",
+  "mirror": false,
+  "summary": "M03.F02.I03 任务取消 废弃→回活（人批通道）——批准依据：2026-12-05 人裁批已在 shared 树 SSOT 落地同源行（人裁回活文在案），react c95521e / nextjs 830d284 已镜像，本仓行文照抄；本会话用户明令「lab-vue 没有按照 lab-nextjs 进行修改」= 镜像回放指令。本仓取消任务按钮 data-fn=I03 + 测试断言本批同落。",
   "changes": [
     {
-      "id": "M06.F09.I01",
-      "action": "新增",
-      "name": "界面列表",
-      "reason": "三前端功能面对齐盘点批 2026-12-03 镜像 shared 登记：本仓零 UI，登记规划；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F09.I02",
-      "action": "新增",
-      "name": "界面详情",
-      "reason": "同上；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F09.I03",
-      "action": "新增",
-      "name": "创建界面",
-      "reason": "同上；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F09.I04",
-      "action": "新增",
-      "name": "更新界面",
-      "reason": "同上；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F09.I05",
-      "action": "新增",
-      "name": "删除界面",
-      "reason": "同上；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F09.I06",
-      "action": "新增",
-      "name": "报告名称与界面 link",
-      "reason": "同上；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F09.I07",
-      "action": "新增",
-      "name": "报告名称与界面 unlink",
-      "reason": "同上；REQ 锚点=REQ-2026-042"
-    },
-    {
-      "id": "M06.F10.I01",
-      "action": "新增",
-      "name": "公式求值",
-      "reason": "同上（本仓 calc SDK 生成物在、零 UI，实录=规划，内核在 rules 仓）；REQ 锚点=REQ-2026-043"
-    },
-    {
-      "id": "M06.F10.I02",
-      "action": "新增",
-      "name": "检测记录复现",
-      "reason": "同上；REQ 锚点=REQ-2026-043"
+      "line": "M03.F02.I03",
+      "id": "M03.F02.I03",
+      "action": "变更",
+      "name": "任务取消（清空分配）",
+      "reason": "2026-12-05 人裁批回活：废弃理由「无 entry/tests 挂载」已失效——本仓取消任务按钮 data-fn=I03 + taskAssignmentList.dom.test 断言在案（本批落地）"
     }
   ],
   "sync_files": [],
-  "applied_at": "2026-12-03T15:13:01+0800"
+  "applied_at": "2026-12-06T20:03:47+0800"
 }

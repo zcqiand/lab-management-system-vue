@@ -4,9 +4,9 @@
   "functions": {
     "modules": 7,
     "features": 28,
-    "items": 169
+    "items": 170
   },
-  "warnings_total": 236,
+  "warnings_total": 239,
   "warnings": {
     "已上线但无设计映射": [
       "M00.F01.I01",
@@ -15,7 +15,6 @@
       "M01.F05.I06",
       "M02.F01.I05",
       "M03.F01.I06",
-      "M03.F01.I08",
       "M03.F02.I05",
       "M03.F03.I04",
       "M03.F03.I06",
@@ -74,6 +73,7 @@
     ],
     "已上线但无测试引用": [
       "M01.F05.I05",
+      "M03.F01.I02",
       "M03.F02.I05",
       "M03.F03.I04",
       "M03.F03.I07",
@@ -137,6 +137,7 @@
       "M03.F01.I07",
       "M03.F01.I08",
       "M03.F02.I01",
+      "M03.F02.I03",
       "M03.F02.I05",
       "M03.F03.I01",
       "M03.F03.I02",
@@ -234,6 +235,7 @@
       "M01.F04.I04",
       "M02.F01.I04",
       "M03.F01.I05",
+      "M03.F01.I11",
       "M03.F02.I04",
       "M03.F03.I05",
       "M03.F03.I15",
@@ -249,6 +251,7 @@
     "开发中但代码里无 UI 入口(用户还点不到)": [
       "M01.F04.I04",
       "M03.F02.I04",
+      "M03.F03.I15",
       "M03.F05.I04",
       "M03.F06.I04",
       "M03.F07.I04",
@@ -266,8 +269,8 @@
       "designs": [],
       "tests": [
         "output\\lab-management-system-contract-test\\tests\\auth-me.test.ts:644 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1315 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:972 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1630 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1973 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:1640 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:3089 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:4881 (annot)",
@@ -347,8 +350,8 @@
         "[M01.F04.I02] authenticated 态拉取 /auth/permissions 并供 hasPermission 判断",
         "[M01.F04.I02] 非 authenticated 态 hasPermission 恒 false",
         "output\\lab-management-system-contract-test\\tests\\auth-read.test.ts:1047 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:6385 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:8867 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:12331 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:9849 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:3455 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:2879 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:3616 (annot)",
@@ -404,7 +407,7 @@
       "tests": [
         "[M01.F05.I01] login 单租户 → 直进 authenticated + token 双 key 持久化",
         "[M01.F05.I01] login 失败 → 停在 anonymous，ErrorResponse 返回",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:958 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1616 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth.test.ts:1310 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth.test.ts:394 (path)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:1254 (annot)",
@@ -436,7 +439,7 @@
         "[M01.F05.I02] onChange 契约：状态转移触发订阅 + unsub 停止",
         "[M01.F05.I02] token 失效（me 401 + refresh 401）→ 退 anonymous + 清 token",
         "output\\lab-management-system-contract-test\\tests\\auth-read.test.ts:4261 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:5364 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:8828 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:4067 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:8707 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:3708 (annot)",
@@ -481,7 +484,7 @@
         "[M01.F05.I04] AppShell 侧栏底部渲染「退出登录」按钮 + data-fn 锚点",
         "[M01.F05.I04] logout → anonymous + 全部持久化 key 清空",
         "[M01.F05.I04] 点击登出 → POST /api/auth/logout + 落 anonymous + 跳 /login",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:989 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1647 (annot)"
       ],
       "entry": [
         "src/components/app/AppShell.vue"
@@ -599,6 +602,7 @@
       ],
       "tests": [
         "[M03.F01.I01] 接样管理：渲染标题 + 列表行（fixture 真数据穿透）",
+        "[M03.F01.I01] 提交按钮不挂页面锚（act 端点 I08 页面级消费，peers 同形）；列表行锚 I01 保持",
         "output\\lab-management-system-contract-test\\tests\\receipts-lastsubmit.test.ts:1037 (annot)",
         "output\\lab-management-system-contract-test\\tests\\sample-receipts.test.ts:5189 (annot)"
       ],
@@ -615,12 +619,8 @@
       "designs": [
         "docs\\design\\design-function-map.md"
       ],
-      "tests": [
-        "[M03.F01.I02] 接样管理：新建按钮开弹窗（标题『新建接样』）"
-      ],
-      "entry": [
-        "src/features/receipts/ReceiptsList.vue"
-      ]
+      "tests": [],
+      "entry": []
     },
     "M03.F01.I03": {
       "name": "创建接样单",
@@ -632,7 +632,8 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "[M03.F01.I03] 接样管理：行内删除按钮开确认弹窗（标题『删除接样』）"
+        "[M03.F01.I03] toolbar 新建接样挂 I03（创建接口），旧 I02 假锚退役",
+        "[M03.F01.I03] 接样管理：新建按钮开弹窗（标题『新建接样』）"
       ],
       "entry": [
         "src/features/receipts/ReceiptsList.vue"
@@ -648,7 +649,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "[M03.F01.I04] 接样管理：提交按钮调用 /api/receipts/receiving/act 推送状态机（receiving → task_assignment）"
+        "[M03.F01.I04][M03.F01.I05] 行操作 编辑挂 I04（更新接口）/ 删除挂 I05（删除接口）"
       ],
       "entry": [
         "src/features/receipts/ReceiptsList.vue"
@@ -660,9 +661,16 @@
       "type": "接口",
       "requirements": [],
       "flows": [],
-      "designs": [],
-      "tests": [],
-      "entry": []
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
+      "tests": [
+        "[M03.F01.I04][M03.F01.I05] 行操作 编辑挂 I04（更新接口）/ 删除挂 I05（删除接口）",
+        "[M03.F01.I05] 接样管理：行内删除按钮开确认弹窗（标题『删除接样』）"
+      ],
+      "entry": [
+        "src/features/receipts/ReceiptsList.vue"
+      ]
     },
     "M03.F01.I06": {
       "name": "接样单流程历史",
@@ -701,7 +709,9 @@
       "type": "接口",
       "requirements": [],
       "flows": [],
-      "designs": [],
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
       "tests": [
         "output\\lab-management-system-contract-test\\tests\\receipts-act-history.test.ts:1501 (annot)",
         "output\\lab-management-system-contract-test\\tests\\receipts-lastsubmit.test.ts:1023 (annot)"
@@ -728,6 +738,22 @@
       "tests": [],
       "entry": []
     },
+    "M03.F01.I11": {
+      "name": "接样三态过滤器",
+      "status": "开发中",
+      "type": "按钮",
+      "requirements": [],
+      "flows": [],
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
+      "tests": [
+        "[M03.F01.I11] 三态过滤器挂 I11（新树行），越界锚 M03.F03.I15 退役"
+      ],
+      "entry": [
+        "src/features/receipts/ReceiptsList.vue"
+      ]
+    },
     "M03.F02.I01": {
       "name": "任务分配",
       "status": "已上线",
@@ -751,9 +777,7 @@
       "type": "按钮",
       "requirements": [],
       "flows": [],
-      "designs": [
-        "docs\\design\\design-function-map.md"
-      ],
+      "designs": [],
       "tests": [],
       "entry": [
         "src/features/task-assignment/TaskAssignmentList.vue"
@@ -761,13 +785,19 @@
     },
     "M03.F02.I03": {
       "name": "任务取消（清空分配）",
-      "status": "已废弃",
+      "status": "已上线",
       "type": "按钮",
       "requirements": [],
       "flows": [],
-      "designs": [],
-      "tests": [],
-      "entry": []
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
+      "tests": [
+        "[M03.F02.I03] 取消任务：PUT /api/receipts/{id}/task assigneeName='' 清空分配，行回『待安排』"
+      ],
+      "entry": [
+        "src/features/task-assignment/TaskAssignmentList.vue"
+      ]
     },
     "M03.F02.I04": {
       "name": "任务分配三态过滤器",
@@ -1005,10 +1035,10 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
-      "entry": [
-        "src/features/receipts/ReceiptsList.vue"
-      ]
+      "tests": [
+        "[M03.F01.I11] 三态过滤器挂 I11（新树行），越界锚 M03.F03.I15 退役"
+      ],
+      "entry": []
     },
     "M03.F05.I01": {
       "name": "审核队列",

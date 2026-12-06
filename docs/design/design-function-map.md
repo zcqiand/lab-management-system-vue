@@ -18,12 +18,15 @@
 | M02.F01.I02 | src/features/contracts/ContractsList.vue (新建 + 编辑) | POST /api/contracts ; PUT /api/contracts/:id | contracts | M02.F01.I02 | – | 已上线 |
 | M02.F01.I03 | src/features/contracts/ContractsList.vue (行内 删除) | DELETE /api/contracts/:id | contracts | M02.F01.I03 | – | 已上线 |
 | M03.F01.I01 | src/features/receipts/ReceiptsList.vue (table row) | GET /api/receipts?flowStatus=... | sample_receipts | M03.F01.I01 | – | 已上线 |
-| M03.F01.I02 | src/features/receipts/ReceiptsList.vue (新建 / 编辑) | POST /api/receipts ; PUT /api/receipts/:id | sample_receipts | M03.F01.I02 | – | 已上线 |
-| M03.F01.I03 | src/features/receipts/ReceiptsList.vue (行内 删除) | DELETE /api/receipts/:id | sample_receipts | M03.F01.I03 | – | 已上线 |
-| M03.F01.I04 | src/features/receipts/ReceiptsList.vue (行内 提交) | POST /api/receipts/flow (action=submit) | sample_receipts | M03.F01.I04 | – | 已上线 |
+| M03.F01.I02 | src/features/receipts/ReceiptDetail.vue (详情；shared-with M03.F09.I01，REQ-2026-043 重排后本列表页不挂 I02) | GET /api/receipts/:id | sample_receipts | M03.F01.I02 | – | 已上线 |
+| M03.F01.I03 | src/features/receipts/ReceiptsList.vue (toolbar 新建接样；REQ-2026-043 锚位重排 新建=创建接口) | POST /api/receipts | sample_receipts | M03.F01.I03 | – | 已上线 |
+| M03.F01.I04 | src/features/receipts/ReceiptsList.vue (行内 编辑；REQ-2026-043 锚位重排 编辑=更新接口) | PUT /api/receipts/:id | sample_receipts | M03.F01.I04 | – | 已上线 |
+| M03.F01.I05 | src/features/receipts/ReceiptsList.vue (行内 删除；REQ-2026-043 锚位重排 删除=删除接口) | DELETE /api/receipts/:id | sample_receipts | M03.F01.I05 | – | 开发中 |
+| M03.F01.I08 | src/features/receipts/ReceiptsList.vue (行内 提交，act 端点页面级消费不挂 data-fn) | POST /api/receipts/receiving/act (action=submit) | sample_receipts | M03.F01.I08 | – | 已上线 |
+| M03.F01.I11 | src/features/receipts/ReceiptsList.vue (三态过滤器；REQ-2026-043 新树行) | – (前端过滤器，触发 GET /api/receipts?flowStatus=…) | sample_receipts | M03.F01.I11 | – | 开发中 |
 | M03.F01.I07 | src/features/data-entry/SampleExtFieldsModal.vue + ReportPreviewModal.vue (弹窗) | PUT /api/samples/:id (ext JSON) | samples | M03.F01.I07 | – | 已上线 |
 | M03.F02.I01 | src/features/task-assignment/TaskAssignmentList.vue (page header) | GET /api/receipts?flowStatus=task_assignment | sample_receipts | M03.F02.I01 | – | 已上线 |
-| M03.F02.I02 | src/features/task-assignment/TaskAssignmentList.vue (行内 安排) | PUT /api/receipts/:id (assigneeName + plannedTestDate) | sample_receipts | M03.F02.I02 | – | 已上线 |
+| M03.F02.I03 | src/features/task-assignment/TaskAssignmentList.vue (行内 取消任务；2026-12-05 REQ-2026-043 人裁回活) | PUT /api/receipts/:id/task (清空 assignee/assigneeId/plannedTestDate，共 I01 端点) | sample_receipts | M03.F02.I03 | – | 已上线 |
 | M03.F03.I01 | src/features/data-entry/DataEntryPage.vue (page header) | GET /api/receipts?flowStatus=data_entry ; GET /api/samples ; GET /api/inspection-parameters ; GET /api/test-records | test_records | M03.F03.I01 | – | 已上线 |
 | M03.F03.I02 | src/features/data-entry/DataEntryPage.vue (弹窗内 保存 button) | POST /api/test-records ; PUT /api/test-records/:id | test_records | M03.F03.I02 | – | 已上线 |
 | M03.F03.I03 | src/features/data-entry/DataEntryPage.vue + models/ParticleGradationCard.vue + models/SoilCompactionCard.vue + models/SoilCompactionDegreeCard.vue (verdict 改判) | – (本地状态，进入 M03.F03.I02 save 时落库) | test_records | M03.F03.I03 | – | 已上线 |
