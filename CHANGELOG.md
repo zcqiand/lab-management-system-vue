@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- fix(deploy): **Dockerfile 补烘 VITE_PRINT_API_URL=https://lab-print.xiangru.uk——print
+  SPA 直连批扩键未随 Dockerfile ENV 同批（react ab0c272 前科第二犯同款，坑 A.4）**。
+  2026-12-03 直连批（ReportPreviewModal 三步链，print 侧 CORS 8a63d0d）落了 env.ts
+  消费键但漏烘 Dockerfile——prod 包落 env.ts localhost:5215 兜底，报告预览浏览器
+  直打用户自己机器（Failed to fetch 形状，react v0.3.14 实锤同款）。防御性双向比对：
+  env.ts 五键（DEV_PORT/API_BASE_URL/API_MODE/SAAS_BASE_URL/PRINT_API_URL）×
+  Dockerfile 烘焙集，缺口恰一枚（rules 键本仓未消费无涉）。生效随下次本仓 tag
+  deploy（待人裁）。兄弟仓同步清单：无（react ab0c272 已修；angular 常量表天然免疫）。
+
 - feat(receipts,task-assignment): **REQ-2026-043 锚位重排 + 任务取消回活镜像批（2026-12-06，镜像 nextjs c916174/830d284 同源；react c95521e 已同批）**：
   - **接样页锚位重排**（语义对齐 CRUD 接口）：新建 `data-fn` I02→**I03**（创建接口）/ 编辑补挂 **I04**（更新接口）/ 删除 I03→**I05**（删除接口）/ 三态过滤器越界锚 `M03.F03.I15`→**I11**（2026-12-05 人裁批新树行）；提交按钮摘锚（act 端点 **I08** 页面级消费，nextjs/react FlowStagePage 同形不挂 data-fn）。I02（详情）真消费面=ReceiptDetail M03.F09.I01 shared-with，覆盖无缺口（trace F09.I01 ×2 在册）。
   - **树镜像两行**（令牌一写一焚各一枚）：M03.F01.I11 新增（mirror 免批 ADR-0042①，shared 已登记）+ M03.F02.I03 任务取消 废弃→**回活**（人批通道；批准依据=2026-12-05 人裁批 shared SSOT 回活文 + react c95521e/nextjs 830d284 已同源落地 + 本会话用户明令「lab-vue 没有按照 lab-nextjs 进行修改」）。

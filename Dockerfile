@@ -37,6 +37,11 @@ ENV VITE_API_MODE=aspnetcore
 # V014/V015 seed 后 saas apps.client_id=固定 UUID;前端必须发同一值(后端不验证,
 # saas-aspnetcore authorize 端点会查 apps 表,字符串 miss 返 401)。与 lab-nextjs 一致。
 ENV VITE_SAAS_CLIENT_ID=lab-management
+# print 渲染服务直连（2026-12-03 SPA 直连批镜像 react fc6c504）：src/lib/env.ts:27
+# printApiUrl 消费 VITE_PRINT_API_URL。**必须随 env 契约扩键同批补烘**——漏烘=
+# prod 包落 env.ts localhost:5215 兜底（用户浏览器不可达，报告预览 Failed to
+# fetch；react ab0c272 前科第二犯同款）。print CORS 白名单已放行本域（8a63d0d）。
+ENV VITE_PRINT_API_URL=https://lab-print.xiangru.uk
 # prebuild hook (gen:shared) 自动跑;需要 ../lab-management-system-shared 存在
 # CI 通过 git clone ../lab-management-system-shared 提供;本地 docker build 用户自负责
 RUN npm run build
