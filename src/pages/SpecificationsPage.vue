@@ -7,7 +7,6 @@ import CategoryDictList from "@/features/dicts/CategoryDictList.vue";
   <CategoryDictList
     endpoint="/specifications"
     title="规格维护"
-    hint="InspectionSpec 实体码表，按检测项目过滤"
     data-fn="M04.F07.I01"
     create-data-fn="M04.F07.I02"
     edit-data-fn="M04.F07.I03"

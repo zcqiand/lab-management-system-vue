@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- fix(dicts): **码表四页开发期 hint 摘除（1.B⑫ UI 对齐批 batch 1，镜像 lab-nextjs 5824aff 正典，react a0f5d52 同款回放）**——`{Brands,Grades,Models,Specifications}Page.vue` 四页摘 `hint` 实参（开发期「InspectionXxx 实体码表，按检测项目过滤」提示文案退役，生产界面不挂开发期导览；CategoryDictList 组件 `hint?` 可选 prop 保留=组件能力不删，正典同款）。**测试**：categoryDictPages.dom.test.ts 新 describe「码表页不渲染开发期 hint 文案」4 it（挂真实 page 组件断言 `queryByText(/实体码表/)` 无；工程钉不挂 fn ID 同正典纪律）。**phase-lock**：写钉入红（4 钉真红，gate L4 FAIL 落证 04:56）→ 正门 `--to green` 凭证据出区 → 摘四页 → 20/20 绿。**门**：全量 L0-L5 exit 0。**兄弟仓同步清单**：lab-angular 同款随 1.B⑫ 镜像批（台账 item 18）。
+
 - fix(deploy): **Dockerfile 补烘 VITE_PRINT_API_URL=https://lab-print.xiangru.uk——print
   SPA 直连批扩键未随 Dockerfile ENV 同批（react ab0c272 前科第二犯同款，坑 A.4）**。
   2026-12-03 直连批（ReportPreviewModal 三步链，print 侧 CORS 8a63d0d）落了 env.ts

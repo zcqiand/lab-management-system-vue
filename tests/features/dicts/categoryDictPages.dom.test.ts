@@ -446,3 +446,31 @@ describe("Phase 1.4 — CategoryDictList 弹窗 <Label> 原语回归", () => {
     expect(labels[0].classes()).toContain("block");
   });
 });
+
+// 1.B⑫ batch 1（镜像 lab-nextjs 5824aff 正典裁定，react a0f5d52 同款）：码表
+// 四页摘开发期 hint 文案——生产界面不挂开发期导览；CategoryDictList 组件
+// hint? 可选 prop 保留=组件能力不删（正典同款）。
+// 工程钉不挂 fn ID（同正典纪律）。
+describe("码表页不渲染开发期 hint 文案", () => {
+  const CASES = [
+    { endpoint: "/models", title: "型号维护", import: () => import("@/pages/ModelsPage.vue") },
+    {
+      endpoint: "/specifications",
+      title: "规格维护",
+      import: () => import("@/pages/SpecificationsPage.vue"),
+    },
+    { endpoint: "/grades", title: "等级维护", import: () => import("@/pages/GradesPage.vue") },
+    { endpoint: "/brands", title: "牌号维护", import: () => import("@/pages/BrandsPage.vue") },
+  ] as const;
+
+  for (const c of CASES) {
+    it(`${c.title}页不渲染「实体码表」hint`, async () => {
+      const { default: Page } = await c.import();
+      const wrapper = mountWithProviders(Page, { global: MOUNT_GLOBAL });
+      await flushPromises();
+      await new Promise((r) => setTimeout(r, 50));
+      await flushPromises();
+      expect(wrapper.text()).not.toMatch(/实体码表/);
+    });
+  }
+});

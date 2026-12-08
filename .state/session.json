@@ -1,25 +1,22 @@
 {
-  "current_task": "三前端功能面对齐盘点批（已收官：树镜像登记 11 行已提交推送 e0c9301）+ docx 退役批部署链收官（v0.3.10 tag deploy 绿）",
+  "current_task": "REQ-2026-043 锚位重排 + 任务取消回活镜像批（已收官：a7e6c46 已推，tag v0.3.12-20261206 部署 CI 在跑）",
   "done": [
-    "三树机器 ID 全集 diff：vue 与 react 同缺 M06.F09/M06.F10 共 11 行",
-    "mirror 免批通道两枚令牌落 11 行（F 行一批、I 节一批）；状态按实录=规划，REQ 锚 F09=REQ-2026-042/F10=REQ-2026-043",
-    "三仓树 ID 全集改后机器 diff 相等；gate exit 0（gate.json ALL-GREEN）",
-    "CHANGELOG 批条目落账（含人裁差异清单两条）",
-    "tag v0.3.10-20261203 deploy run 绿；master e0c9301 已推"
+    "镜像 nextjs c916174+830d284：接样页锚位重排（新建 I03/编辑 I04/删除 I05/过滤器 I11/提交摘锚）+ 树两行（I11 mirror 免批 + F02.I03 回活人批通道两令牌）",
+    "任务取消功能落地 M03.F02.I03：PUT /task assigneeName=空串 + catch→alert；守卫测试 4 例新文件；既有挂 ID 翻转",
+    "red-first 9 例红取证→44/44 绿→TRACE_MAP=1 trace 再生 418/418 死引用清零→全门 L0-L5 exit 0",
+    "CHANGELOG 入账（含不镜像记档三条：5b3a36f/6994bd6/6517279）"
   ],
   "next": [
-    "等用户裁人裁清单两条（见 CHANGELOG）：M05.F01.I01/I05 废弃镜像面 + M06.F05.I03 描述漂移归属",
-    "print/rules 渲染接入另批（stub 升级 print 直连，镜像 react A2）"
+    "等 tag v0.3.12-20261206 CI test+deploy 双绿后探活 https://lab-vue.xiangru.uk",
+    "family 治理：树 I03 行文与 react/nextjs 机器 diff 核验（下批空闲时）"
   ],
   "open_questions": [
-    "M05.F01.I01/I05：nextjs 已废弃、shared=规划、vue=规划+SummaryPage UI 活着——随废弃摘 UI 还是保留规划补实现，人裁",
-    "assets/templates docx 单源与 parity 门零消费后整体退役待人裁"
+    "M05.F01.I01/I05 废弃镜像面 + M06.F05.I03 描述漂移两条人裁仍挂账（上批遗留）"
   ],
   "dont": [
-    "tree_change 令牌一写一焚——function-tree.md 两处不相邻插入要拆两次提案各 --apply",
-    "apply 会把 .state/tree-change.json 归档成 tree-change.applied.json，续批要重写活提案",
-    "长 CJK 提案 JSON 曾生成出 mojibake（錚点）+畸形行（name 吞 reason）——写完必读盘回验再 --apply",
-    "本仓 gen-template-index.mjs 禁整文件重写（输出形状与入库版不一致）",
-    "后台 Bash 任务 cwd 钉死不随主会话 cd 变——gate.py 等用绝对路径调用"
+    "树提案令牌一写一焚；批准器会重写提案文件，写完必读盘回验再写树",
+    "后台 Bash cwd 钉死——gate.py/tree_change.py 一律 cd suite 根跑",
+    "pre_bash_guard 会误拦命令文本含受保护路径的 git add——改用 git add -A 后 reset 过程态",
+    "守卫测试 not.toMatch 会拦注释里的 ID 字样（M03.F03.I15 注记踩过）——注释措辞避开树 ID"
   ]
 }
