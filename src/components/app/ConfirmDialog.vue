@@ -54,6 +54,9 @@ interface Props {
   loadingText?: string;
   /** 确认按钮危险样式（红色），默认 true */
   danger?: boolean;
+  /** 弹窗宽度 class（2026-12-09 1.B⑫ batch 2 镜像 react ConfirmModal widthClass
+   *  同款：溯源备注长码表弹窗传 w-[768px]；默认 w-96 不动既有调用方） */
+  widthClass?: string;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -63,6 +66,7 @@ const props = withDefaults(defineProps<Props>(), {
   loading: false,
   loadingText: "处理中...",
   danger: true,
+  widthClass: "w-96",
 });
 
 // reka 关闭 root 的唯一出口（ESC / 点取消键）。loading 时 ESC 已被
@@ -81,7 +85,7 @@ function handleEscape(e: KeyboardEvent): void {
   <AlertDialog :open="open" @update:open="handleOpenChange">
     <AlertDialogContent
       data-testid="confirm-dialog"
-      class="w-96 max-w-[90vw] gap-0 rounded-lg bg-white p-0 shadow-xl"
+      :class="`${widthClass} max-w-[90vw] gap-0 rounded-lg bg-white p-0 shadow-xl`"
       @escape-key-down="handleEscape"
     >
       <AlertDialogHeader class="border-b border px-6 py-4">
