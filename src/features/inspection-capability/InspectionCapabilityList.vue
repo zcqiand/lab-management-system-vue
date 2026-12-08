@@ -20,6 +20,7 @@ import {
   inspectionDictionaryListObjects,
   inspectionDictionaryListParameters,
   inspectionDictionaryListSpecialties,
+  inspectionDictionaryListSpecialtyObjectLinks,
   inspectionDictionaryListStandardParameterLinks,
   inspectionDictionaryListStandards,
   inspectionDictionaryUpdateObject,
@@ -28,12 +29,16 @@ import {
   inspectionDictionaryUpdateStandard,
 } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
 import type {
+  InspectionObject,
   InspectionStandardStatus,
   InspectionParameterSourceType,
   ObjectParameterLink,
   ObjectStandardLink,
+  SpecialtyObjectLink,
   StandardParameterLink,
 } from "@/api/endpoints/model";
+import SpecialtyObjectTree from "@/features/inspection-capability/SpecialtyObjectTree.vue";
+import type { TreeGroup } from "@/features/inspection-capability/SpecialtyObjectTree.vue";
 import PageHeader from "@/components/app/PageHeader.vue";
 import Button from "@/components/ui/Button.vue";
 import Checkbox from "@/components/ui/Checkbox.vue";
@@ -173,6 +178,14 @@ const objectParamLinks = ref<ObjectParameterLink[]>([]);
 const objectStdLinks = ref<ObjectStandardLink[]>([]);
 const stdParamLinks = ref<StandardParameterLink[]>([]);
 
+// —— 左树源（1.B⑫ batch 3，镜像 react 9a4324a 同款）：项目全量防计数截断
+// （pageSize 10000，与网格 PAGE_SIZE=50 切片无关）+ 专项↔项目关联全量 +
+// parameters 页另需项目↔参数关联（叶计数）。软降级：树源失败清空树不拦主列表。
+const UNLINKED_GROUP = "__unlinked";
+const treeObjects = ref<InspectionObject[]>([]);
+const treeSpecObjLinks = ref<SpecialtyObjectLink[]>([]);
+const treeObjParamLinks = ref<ObjectParameterLink[]>([]);
+
 // filter "__all__" 是 reka-ui 替代 raw <select value=""> 的 sentinel（reka-ui SelectItem
 // 显式禁止空字符串 value；空串是 placeholder 保留值），过滤时翻译回空串跳过
 function filterVal(v: string): string {
@@ -201,7 +214,27 @@ const items = computed<ListItem[]>(() => {
       );
       rows = rows.filter((r) => allowed.has(r.code));
     }
-    if (specialtyVal) {
+    if (specialtyVal === UNLINKED_GROUP) {
+      // 「未分类」连通集=无专项归属项目的挂链参数（与左树派生同语义：
+      // 关联表未覆盖且对象无自带专项字段——react 正典同款分支）
+      const linkedCodes = new Set(treeSpecObjLinks.value.map((l) => l.inspectionObjectCode));
+      const spCodes = new Set(specialtyOptions.value.map((s) => s.code));
+      const objectCodes = new Set(
+        treeObjects.value
+          .filter(
+            (o) =>
+              !linkedCodes.has(o.code) &&
+              !(o.inspectionSpecialtyCode && spCodes.has(o.inspectionSpecialtyCode)),
+          )
+          .map((o) => o.code),
+      );
+      const allowed = new Set(
+        objectParamLinks.value
+          .filter((l) => objectCodes.has(l.inspectionObjectCode))
+          .map((l) => l.inspectionParameterCode),
+      );
+      rows = rows.filter((r) => allowed.has(r.code));
+    } else if (specialtyVal) {
       const objCodes = new Set(
         objectOptions.value
           .filter((o) => o.inspectionSpecialtyCode === specialtyVal)
@@ -276,6 +309,122 @@ function paramNamesOfStandard(stdCode: string): string {
     .filter((l) => l.inspectionStandardCode === stdCode)
     .map((l) => l.inspectionParameterCode);
   return joinOrDash(codes.map((c) => parameterOptions.value.find((p) => p.code === c)?.name ?? c));
+}
+
+// —— 左树（1.B⑫ batch 3，镜像 react 9a4324a）：objects 页=专项一级导航
+// （计数=关联项目数）；parameters 页=专项→项目两级树（叶计数=挂链参数数
+// link 行去重、父=子叶之和，无归属项目落「未分类」兜底组）。分组归属=
+// 专项↔项目关联优先、缺位回退对象自带 inspectionSpecialtyCode（CategoryDictList
+// 同款）。树和（跨对象重复挂链的父计数）与页脚并集去重语义分立，都正典。
+const showTree = computed(() => props.resource === "objects" || props.resource === "parameters");
+
+const treeGroups = computed<TreeGroup[]>(() => {
+  const groups: TreeGroup[] = [];
+  if (!showTree.value) return groups;
+  const spCodes = new Set(specialtyOptions.value.map((s) => s.code));
+  const bySp = new Map<string, InspectionObject[]>();
+  for (const s of specialtyOptions.value) bySp.set(s.code, []);
+  const unlinked: InspectionObject[] = [];
+  for (const o of treeObjects.value) {
+    const linked = new Set(
+      treeSpecObjLinks.value
+        .filter((l) => l.inspectionObjectCode === o.code)
+        .map((l) => l.inspectionSpecialtyCode)
+        .filter((c) => spCodes.has(c)),
+    );
+    if (!linked.size && o.inspectionSpecialtyCode && spCodes.has(o.inspectionSpecialtyCode)) {
+      linked.add(o.inspectionSpecialtyCode);
+    }
+    if (!linked.size) {
+      unlinked.push(o);
+      continue;
+    }
+    for (const c of linked) bySp.get(c)?.push(o);
+  }
+  const paramCounts: Record<string, number> = {};
+  if (props.resource === "parameters") {
+    const seenPairs = new Set<string>();
+    for (const l of treeObjParamLinks.value) {
+      const oc = l.inspectionObjectCode;
+      const pc = l.inspectionParameterCode;
+      if (!oc || !pc) continue;
+      const pairKey = `${oc}>${pc}`;
+      if (seenPairs.has(pairKey)) continue;
+      seenPairs.add(pairKey);
+      paramCounts[oc] = (paramCounts[oc] ?? 0) + 1;
+    }
+  }
+  for (const s of specialtyOptions.value) {
+    const members = bySp.get(s.code) ?? [];
+    if (props.resource === "objects") {
+      groups.push({ code: s.code, name: s.name, total: members.length, leaves: [] });
+    } else {
+      const leaves = members.map((o) => ({
+        code: o.code,
+        name: o.name,
+        count: paramCounts[o.code] ?? 0,
+      }));
+      groups.push({
+        code: s.code,
+        name: s.name,
+        total: leaves.reduce((sum, l) => sum + l.count, 0),
+        leaves,
+      });
+    }
+  }
+  if (props.resource === "parameters" && unlinked.length > 0) {
+    const leaves = unlinked.map((o) => ({
+      code: o.code,
+      name: o.name,
+      count: paramCounts[o.code] ?? 0,
+    }));
+    groups.push({
+      code: UNLINKED_GROUP,
+      name: "未分类",
+      total: leaves.reduce((sum, l) => sum + l.count, 0),
+      leaves,
+    });
+  }
+  return groups;
+});
+
+async function loadTreeSource(): Promise<void> {
+  if (props.resource !== "objects" && props.resource !== "parameters") {
+    treeObjects.value = [];
+    treeSpecObjLinks.value = [];
+    treeObjParamLinks.value = [];
+    return;
+  }
+  try {
+    const [objRes, specRes, paramRes] = await Promise.all([
+      inspectionDictionaryListObjects({ page: 1, pageSize: 10000 }),
+      inspectionDictionaryListSpecialtyObjectLinks().catch(() => emptyListResponse()),
+      props.resource === "parameters"
+        ? inspectionDictionaryListObjectParameterLinks().catch(() => emptyListResponse())
+        : Promise.resolve(null),
+    ]);
+    treeObjects.value = normalizeListResponse<InspectionObject>(objRes.data).items;
+    treeSpecObjLinks.value = normalizeListResponse<SpecialtyObjectLink>(specRes.data).items;
+    treeObjParamLinks.value = paramRes
+      ? normalizeListResponse<ObjectParameterLink>(paramRes.data).items
+      : [];
+  } catch {
+    // 软降级：树源失败清空树，不拦主列表
+    treeObjects.value = [];
+    treeSpecObjLinks.value = [];
+    treeObjParamLinks.value = [];
+  }
+}
+
+// 左树点击（选中再点=清除；专项点击级联清项目/标准过滤——watch 触发重拉）
+function handleTreeSpecialty(code: string): void {
+  specialtyFilter.value = specialtyFilter.value === code ? "" : code;
+  objectFilter.value = "";
+  standardFilter.value = "";
+}
+function handleTreeObject(code: string): void {
+  objectFilter.value = objectFilter.value === code ? "" : code;
+  standardFilter.value = "";
 }
 
 // 弹窗状态
@@ -442,7 +591,7 @@ async function loadOptions(): Promise<void> {
 }
 
 onMounted(async () => {
-  await Promise.all([load(), loadOptions()]);
+  await Promise.all([load(), loadOptions(), loadTreeSource()]);
 });
 
 watch(
@@ -662,108 +811,132 @@ function cellOf(item: ListItem, idx: number): string {
       </template>
     </PageHeader>
 
-    <div class="flex flex-wrap gap-2">
-      <Input v-model="keyword" class="max-w-sm" placeholder="搜索编码/名称" />
-      <Select v-if="props.resource !== 'specialties'" v-model="specialtyFilter">
-        <SelectTrigger class="w-48" aria-label="检测专项筛选">
-          <SelectValue placeholder="全部专项" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="__all__">全部专项</SelectItem>
-          <SelectItem v-for="s in specialtyOptions" :key="s.code" :value="s.code">
-            {{ s.name }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-      <Select
-        v-if="props.resource === 'standards' || props.resource === 'parameters'"
-        v-model="objectFilter"
-      >
-        <SelectTrigger class="w-48" aria-label="检测项目筛选">
-          <SelectValue placeholder="全部项目" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="__all__">全部项目</SelectItem>
-          <SelectItem v-for="o in objectOptions" :key="o.code" :value="o.code">
-            {{ o.name }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
-      <Select v-if="props.resource === 'parameters'" v-model="standardFilter">
-        <SelectTrigger class="w-48" aria-label="检测标准筛选">
-          <SelectValue placeholder="全部标准" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="__all__">全部标准</SelectItem>
-          <SelectItem v-for="s in standardOptions" :key="s.code" :value="s.code">
-            {{ s.code }}
-          </SelectItem>
-        </SelectContent>
-      </Select>
+    <!-- 左树导航 + 主列网格（react 正典 grid-cols-[240px_1fr] 同款） -->
+    <div :class="showTree ? 'grid grid-cols-[240px_1fr] gap-4 items-start' : undefined">
+      <SpecialtyObjectTree
+        v-if="showTree"
+        class="max-md:hidden"
+        :title="props.resource === 'objects' ? '检测专项' : '检测专项 / 检测项目'"
+        :groups="treeGroups"
+        empty-text="暂无检测专项"
+        :selected-specialty="specialtyFilter"
+        :selected-object="props.resource === 'parameters' ? objectFilter : undefined"
+        :on-specialty="handleTreeSpecialty"
+        :on-object="props.resource === 'parameters' ? handleTreeObject : undefined"
+      />
+      <div class="min-w-0 space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <Input v-model="keyword" class="max-w-sm" placeholder="搜索编码/名称" />
+          <Select v-if="props.resource !== 'specialties'" v-model="specialtyFilter">
+            <SelectTrigger class="w-48" aria-label="检测专项筛选">
+              <SelectValue placeholder="全部专项" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">全部专项</SelectItem>
+              <SelectItem v-for="s in specialtyOptions" :key="s.code" :value="s.code">
+                {{ s.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            v-if="props.resource === 'standards' || props.resource === 'parameters'"
+            v-model="objectFilter"
+          >
+            <SelectTrigger class="w-48" aria-label="检测项目筛选">
+              <SelectValue placeholder="全部项目" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">全部项目</SelectItem>
+              <SelectItem v-for="o in objectOptions" :key="o.code" :value="o.code">
+                {{ o.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-if="props.resource === 'parameters'" v-model="standardFilter">
+            <SelectTrigger class="w-48" aria-label="检测标准筛选">
+              <SelectValue placeholder="全部标准" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__all__">全部标准</SelectItem>
+              <SelectItem v-for="s in standardOptions" :key="s.code" :value="s.code">
+                {{ s.code }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div
+          v-if="error"
+          role="alert"
+          class="text-sm text-destructive bg-destructive/10 p-2 rounded"
+        >
+          {{ error }}
+        </div>
+
+        <div
+          v-if="!loading && items.length === 0"
+          class="text-sm text-muted-foreground text-center py-8"
+        >
+          暂无{{ title }}，点击右上角新建一行
+        </div>
+
+        <Table v-else class="w-full text-sm bg-white rounded shadow overflow-hidden">
+          <TableHeader class="bg-muted text-muted-foreground">
+            <TableRow>
+              <TableHead v-for="(h, i) in columnHeaders()" :key="i" class="px-4 py-2 text-left">{{
+                h
+              }}</TableHead>
+              <TableHead class="px-4 py-2 text-left w-32">操作</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableRow v-for="item in items" :key="item.code" class="border-t hover:bg-muted">
+              <TableCell v-for="(_, i) in columnHeaders()" :key="i" class="px-4 py-2 align-top">
+                <span v-if="i === 0" class="font-mono text-xs">{{ cellOf(item, i) }}</span>
+                <span v-else>{{ cellOf(item, i) }}</span>
+              </TableCell>
+              <TableCell class="px-4 py-2 text-xs whitespace-nowrap">
+                <Button
+                  v-if="resource === 'parameters'"
+                  variant="link"
+                  class="text-primary hover:underline mr-3"
+                  data-fn="M06.F03.I02"
+                  :aria-label="`关联标准 ${item.code}`"
+                  @click="linkingParam = item"
+                >
+                  关联标准
+                </Button>
+                <Button
+                  variant="link"
+                  class="text-primary hover:underline mr-3"
+                  :data-fn="fnCreate"
+                  :aria-label="`编辑 ${item.code}`"
+                  @click="openEdit(item)"
+                >
+                  编辑
+                </Button>
+                <Button
+                  variant="link"
+                  class="text-destructive hover:underline disabled:opacity-40"
+                  :data-fn="fnDelete"
+                  :aria-label="`删除 ${item.code}`"
+                  :disabled="isOfficialRow(item)"
+                  @click="confirmDeleteStart(item)"
+                >
+                  删除
+                </Button>
+              </TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>
+
+        <!-- parameters 页页脚=过滤后行数（客户端连通集过滤后服务端 total 失真，react 正典 total=rows.length 同语义） -->
+        <div v-if="props.resource === 'parameters'" class="text-sm text-muted-foreground">
+          共 {{ items.length }} 条
+        </div>
+        <div v-else class="text-sm text-muted-foreground">共 {{ total }} 条</div>
+      </div>
     </div>
-
-    <div v-if="error" role="alert" class="text-sm text-destructive bg-destructive/10 p-2 rounded">
-      {{ error }}
-    </div>
-
-    <div
-      v-if="!loading && items.length === 0"
-      class="text-sm text-muted-foreground text-center py-8"
-    >
-      暂无{{ title }}，点击右上角新建一行
-    </div>
-
-    <Table v-else class="w-full text-sm bg-white rounded shadow overflow-hidden">
-      <TableHeader class="bg-muted text-muted-foreground">
-        <TableRow>
-          <TableHead v-for="(h, i) in columnHeaders()" :key="i" class="px-4 py-2 text-left">{{
-            h
-          }}</TableHead>
-          <TableHead class="px-4 py-2 text-left w-32">操作</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody>
-        <TableRow v-for="item in items" :key="item.code" class="border-t hover:bg-muted">
-          <TableCell v-for="(_, i) in columnHeaders()" :key="i" class="px-4 py-2 align-top">
-            <span v-if="i === 0" class="font-mono text-xs">{{ cellOf(item, i) }}</span>
-            <span v-else>{{ cellOf(item, i) }}</span>
-          </TableCell>
-          <TableCell class="px-4 py-2 text-xs whitespace-nowrap">
-            <Button
-              v-if="resource === 'parameters'"
-              variant="link"
-              class="text-primary hover:underline mr-3"
-              data-fn="M06.F03.I02"
-              :aria-label="`关联标准 ${item.code}`"
-              @click="linkingParam = item"
-            >
-              关联标准
-            </Button>
-            <Button
-              variant="link"
-              class="text-primary hover:underline mr-3"
-              :data-fn="fnCreate"
-              :aria-label="`编辑 ${item.code}`"
-              @click="openEdit(item)"
-            >
-              编辑
-            </Button>
-            <Button
-              variant="link"
-              class="text-destructive hover:underline disabled:opacity-40"
-              :data-fn="fnDelete"
-              :aria-label="`删除 ${item.code}`"
-              :disabled="isOfficialRow(item)"
-              @click="confirmDeleteStart(item)"
-            >
-              删除
-            </Button>
-          </TableCell>
-        </TableRow>
-      </TableBody>
-    </Table>
-
-    <div class="text-sm text-muted-foreground">共 {{ total }} 条</div>
 
     <Dialog
       :open="mode.kind === 'create' || mode.kind === 'edit'"

@@ -46,6 +46,7 @@ import SelectItem from "@/components/ui/SelectItem.vue";
 import SelectTrigger from "@/components/ui/SelectTrigger.vue";
 import SelectValue from "@/components/ui/SelectValue.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
+import MarkdownRemark from "@/components/app/MarkdownRemark.vue";
 
 // @entry M06.F05.I01
 // 类型走 orval 生成物（src/api/endpoints/model）——SSOT 是 shared TypeSpec。
@@ -286,7 +287,11 @@ async function confirmDelete(): Promise<void> {
           <TableHead class="px-4 py-2 text-left">检测参数</TableHead>
           <TableHead class="px-4 py-2 text-left">判定标准</TableHead>
           <TableHead class="px-4 py-2 text-left">算法类型</TableHead>
-          <TableHead class="px-4 py-2 text-left">备注</TableHead>
+          <!-- 1.B⑫ batch 3（镜像 nextjs 5897007 / react 9a4324a）「网格列表增加说明，
+               即放预览内容」：备注 Markdown 以预览内容上列（MarkdownRemark 行内
+               公式，同编辑弹窗预览面）——翻案 2026-11-18「列表不挂备注列」裁
+               （用户原话为据） -->
+          <TableHead class="px-4 py-2 text-left">说明</TableHead>
           <TableHead class="px-4 py-2 text-left w-32">操作</TableHead>
         </TableRow>
       </TableHeader>
@@ -318,9 +323,9 @@ async function confirmDelete(): Promise<void> {
               ALGO_LABEL[row.algorithmType] ?? row.algorithmType
             }}</span>
           </TableCell>
-          <TableCell class="px-4 py-2 text-xs text-muted-foreground">{{
-            row.remark ?? "-"
-          }}</TableCell>
+          <TableCell class="px-4 py-2">
+            <MarkdownRemark :text="row.remark ?? ''" class-name="text-sm" />
+          </TableCell>
           <TableCell class="px-4 py-2 text-xs whitespace-nowrap">
             <Button
               variant="link"

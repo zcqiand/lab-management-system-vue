@@ -645,7 +645,7 @@ describe("Phase 2a-2 — InspectionCapabilityList <Table> 原语回归", () => {
 });
 
 describe("Phase 2a-2 — CalculationMethodList <Table> 原语回归", () => {
-  it("<Table> 渲染 div[role=table]；6 <TableHead>（项目/参数/判定标准/算法类型/备注 + 操作，试件数量列已退役）", async () => {
+  it("<Table> 渲染 div[role=table]；6 <TableHead>（项目/参数/判定标准/算法类型/说明 + 操作，试件数量列已退役；备注列改名说明=1.B⑫ batch 3 镜像正典）", async () => {
     lastWrapper = mountWithProviders(CalculationMethodList);
     await flushPromises();
     await new Promise((r) => setTimeout(r, 50));
@@ -660,7 +660,7 @@ describe("Phase 2a-2 — CalculationMethodList <Table> 原语回归", () => {
       "检测参数",
       "判定标准",
       "算法类型",
-      "备注",
+      "说明",
       "操作",
     ]);
   });
