@@ -22,6 +22,20 @@ const RECEIPTS_IN_DATA_ENTRY = [
     updatedAt: "2026-07-15T00:00:00Z",
     tenantId: "TENANT-001",
   },
+  // 2.4-19② 人员列回退链 fixture：取消任务后 assigneeName=""（空串非 nullish，
+  // ?? 不触发回退）——react 正典 TaskAssignmentList L147 用 ||，本行钉住该语义。
+  {
+    id: "RECEIPT-EMPTY-ASSIGNEE",
+    commissionCode: "WT-2026-EMPTY",
+    projectName: "取消任务残留行",
+    assigneeName: "",
+    plannedTestDate: "2026-07-20",
+    flowStatus: "data_entry",
+    categoryCode: "cement",
+    createdAt: "2026-07-10T00:00:00Z",
+    updatedAt: "2026-07-15T00:00:00Z",
+    tenantId: "TENANT-001",
+  },
 ];
 
 function wrapList(arr: unknown[]): {
@@ -258,8 +272,10 @@ describe("Phase 2a-4 — DataEntryPage <Table> 原语回归", () => {
     const rowgroups = lastWrapper.findAll('[role="rowgroup"]');
     expect(rowgroups.length).toBe(2);
     const bodyRows = rowgroups[1]!.findAll('[role="row"]');
-    expect(bodyRows.length).toBe(1);
-    const cells = bodyRows[0]!.findAll('[role="cell"]');
+    // 2.4-19② 起 fixture 含空 assigneeName 残留行（2 行）
+    expect(bodyRows.length).toBe(2);
+    const targetRow = bodyRows.find((r) => r.text().includes("WT-2026-003"))!;
+    const cells = targetRow.findAll('[role="cell"]');
     expect(cells.length).toBe(6);
     // 委托书编号 cell 里仍是 router-link（<a>），没被 slot 吞
     expect(cells[0]!.find("a").exists()).toBe(true);
@@ -268,6 +284,32 @@ describe("Phase 2a-4 — DataEntryPage <Table> 原语回归", () => {
     const btn = cells[5]!.find('button[data-fn="M03.F03.I03"]');
     expect(btn.exists()).toBe(true);
     expect(btn.text()).toBe("录入结果");
+  });
+});
+
+// 2.4-19② 人员列回退链回归锚（不挂功能 ID，react 正典 TaskAssignmentList L147 用 ||）。
+// 锁：取消任务残留行 assigneeName=""（空串非 nullish，?? 不触发回退）时
+// 人员列显示 "—" 占位；计划日期列的 ?? 语义（仅 null/undefined 回退）不受影响。
+describe("2.4-19② — DataEntryPage 人员列回退链回归", () => {
+  it("assigneeName 为空串时人员列显示 —（|| 回退），计划日期列正常渲染", async () => {
+    const { default: DataEntryPage } = await import("@/features/data-entry/DataEntryPage.vue");
+    lastWrapper = mountWithProviders(DataEntryPage, { global: MOUNT_GLOBAL });
+    await flushPromises();
+    await new Promise((r) => setTimeout(r, 50));
+    await flushPromises();
+
+    // Table 原语是 div-based role=row/role=cell（TableRow.vue/TableCell.vue）
+    const bodyRows = lastWrapper.findAll('[role="rowgroup"]')[1]!.findAll('[role="row"]');
+    expect(bodyRows.length).toBe(2);
+
+    const emptyRow = bodyRows.find((r) => r.text().includes("WT-2026-EMPTY"))!;
+    expect(emptyRow).toBeTruthy();
+    const cells = emptyRow.findAll('[role="cell"]');
+    expect(cells.length).toBe(6);
+    // 人员列（index 2）：空串必须回退成 — 占位（?? 语义下会渲染为空）
+    expect(cells[2]!.text()).toBe("—");
+    // 计划日期列（index 3）：非空值照常渲染
+    expect(cells[3]!.text()).toBe("2026-07-20");
   });
 });
 
