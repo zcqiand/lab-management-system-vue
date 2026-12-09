@@ -83,6 +83,11 @@ function isProdBuild(): boolean {
 
 const OVERRIDE_KEY = "lab.backend.override";
 
+/** 真默认后端（2026-12-09 人裁 1.C-4）：「env 默认」档退役——浏览器无覆盖/
+ *  无效覆盖一律归一 DEFAULT；SSR（无 window）保持 env 派生语义。
+ *  正典=lab-nextjs 1.B㉒；镜像 lab-management-system-react src/api/backend-config.ts。 */
+export const DEFAULT_BACKEND_KEY: BackendMode = "nextjs";
+
 function readOverride(): BackendMode | null {
   try {
     if (typeof window === "undefined" || !window.localStorage) return null;
@@ -94,16 +99,21 @@ function readOverride(): BackendMode | null {
   }
 }
 
-/** 当前活动后端：localStorage 覆盖（运行时切后端）优先，否则 env 派生。
+/** 当前活动后端：localStorage 覆盖（运行时切后端）优先，否则默认档。
  *  2026-09-25 修复：删除 KNOWN_BACKENDS localhost 兜底 —— prod 命中会让 bundle
  *  永远指向 localhost，跨公网 fetch 必然失败。修正后：无 override → env.apiBaseUrl。
  *  2026-12-04 人裁扩容：override 命中按 prod/dev 构建选表（knownBackendsFor）——
  *  prod 构建下 override 也落家族域名，切换器不再把 prod 用户指回 localhost。
- *  镜像 lab-management-system-react src/api/backend-config.ts 同款修法（两边同日同裁定）。 */
+ *  2026-12-09 人裁 1.C-4：真默认 nextjs——浏览器无覆盖/无效覆盖归一 DEFAULT
+ *  （「env 默认」档退役）；SSR（无 window）保持 env 派生语义。
+ *  镜像 lab-management-system-react src/api/backend-config.ts 同款修法。 */
 export function getActiveBackend(): BackendEntry {
   const override = readOverride();
   if (override) {
     return knownBackendsFor(isProdBuild()).find((b) => b.mode === override)!;
+  }
+  if (typeof window !== "undefined") {
+    return knownBackendsFor(isProdBuild()).find((b) => b.mode === DEFAULT_BACKEND_KEY)!;
   }
   return { mode: env.apiMode as BackendMode, label: env.apiMode, baseUrl: env.apiBaseUrl };
 }

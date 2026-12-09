@@ -17,6 +17,7 @@ import { useRoute, useRouter } from "vue-router";
 import { FlaskConical } from "lucide-vue-next";
 import { useAuthStore, setSession } from "@/state/auth";
 import { getApiBaseUrl, getApiMode } from "@/api/backend-config";
+import BackendSwitcher from "@/components/app/BackendSwitcher.vue";
 import { env } from "@/lib/env";
 import { authSsoAuthorize, authSsoCallback } from "@/api/endpoints/auth/auth";
 import type { LoginResponse, OAuthGrantType, OAuthResponseType } from "@/api/endpoints/model";
@@ -214,6 +215,10 @@ watch(
       <p class="text-muted-foreground/70 text-xs">
         demo 后端：{{ apiMode }} · SaaS 多租户多应用身份平台：{{ env.saasBaseUrl }}
       </p>
+      <!-- 1.B㉒（2026-12-09 人裁）：切换器只放登录界面（AppShell 内页挂载已撤） -->
+      <div class="mt-4">
+        <BackendSwitcher variant="plain" />
+      </div>
     </div>
   </div>
 </template>

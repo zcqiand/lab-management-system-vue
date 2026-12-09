@@ -9,12 +9,24 @@
 //   3. 活动后端高亮 bg-accent
 // 切换写覆盖 + 清会话 + 整页刷新的语义在 backend-config.test.ts /
 // auth-fsm 锁，这里锁 UI 骨架。
+// 1.C-4（2026-12-09 人裁）：真默认 nextjs；切换器只放登录界面（AppShell 撤挂、
+// 登录页补挂 plain 变体）；下拉加宽 w-80。
 
 import { describe, it, beforeEach, expect, vi } from "vitest";
 import { flushPromises, mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import BackendSwitcher from "@/components/app/BackendSwitcher.vue";
 import { clearBackendOverride, setBackendOverride } from "@/api/backend-config";
+
+const SEVEN_MODES = [
+  "nextjs",
+  "aspnetcore",
+  "springboot",
+  "rails",
+  "fastapi",
+  "laravel",
+  "go",
+] as const;
 
 vi.mock("axios", () => ({
   default: {
@@ -56,7 +68,7 @@ describe("BackendSwitcher（侧栏 footer 后端切换）", () => {
     w.unmount();
   });
 
-  it("点开 → 三后端候选渲染在 body + 内容层无 absolute 定位类（popper 摆位回归哨兵）", async () => {
+  it("点开 → 七后端候选全量渲染在 body + 内容层无 absolute 定位类（popper 摆位回归哨兵）", async () => {
     const w = mount(BackendSwitcher, { attachTo: document.body });
     await w.find('[data-testid="backend-switcher-trigger"]').trigger("click");
     await flushPromises();
@@ -64,6 +76,9 @@ describe("BackendSwitcher（侧栏 footer 后端切换）", () => {
     expect(opt("nextjs")?.textContent).toContain("http://localhost:5201");
     expect(opt("aspnetcore")?.textContent).toContain("http://localhost:5204");
     expect(opt("springboot")?.textContent).toContain("http://localhost:5205");
+    for (const mode of SEVEN_MODES) {
+      expect(opt(mode)).toBeTruthy();
+    }
     // 2026-09-23 回归哨兵：absolute/right-0/mt-2 与 reka popper wrapper 冲突
     //（footer 场景菜单整体移出视口左缘），不允许再回到内容层类里。
     const cls = bodyMenuContent()?.className ?? "";
@@ -88,6 +103,40 @@ describe("BackendSwitcher（侧栏 footer 后端切换）", () => {
         .querySelector('[data-testid="backend-option-nextjs"]')
         ?.className.includes("cursor-pointer"),
     ).toBe(true);
+    w.unmount();
+  });
+
+  it("未选覆盖 → 触发器默认显示 nextjs（真默认，1.C-4）", () => {
+    const w = mount(BackendSwitcher, { attachTo: document.body });
+    expect(w.find('[data-testid="backend-switcher-trigger"]').text()).toContain("nextjs");
+    w.unmount();
+  });
+
+  it("variant=plain → 浅色触发器样式（登录页卡片用，1.C-4 登录页补挂）", () => {
+    const w = mount(BackendSwitcher, { attachTo: document.body, props: { variant: "plain" } });
+    const cls = w.find('[data-testid="backend-switcher-trigger"]').classes();
+    expect(cls).toContain("text-slate-700");
+    expect(cls).not.toContain("text-white/70");
+    w.unmount();
+  });
+
+  it("挂载面：AppShell 内页无切换器，登录页有（1.C-4 只放登录界面）", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const appShellSrc = readFileSync(
+      resolve(process.cwd(), "src/components/app/AppShell.vue"),
+      "utf8",
+    );
+    expect(appShellSrc).not.toContain("BackendSwitcher");
+    const loginSrc = readFileSync(resolve(process.cwd(), "src/pages/LoginPage.vue"), "utf8");
+    expect(loginSrc).toContain("BackendSwitcher");
+  });
+
+  it("下拉内容层 w-80（1.C-4 加宽）", async () => {
+    const w = mount(BackendSwitcher, { attachTo: document.body });
+    await w.find('[data-testid="backend-switcher-trigger"]').trigger("click");
+    await flushPromises();
+    expect(bodyMenuContent()?.className).toContain("w-80");
     w.unmount();
   });
 });

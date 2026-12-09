@@ -1455,7 +1455,10 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "[M04.F06.I01] 型号维护：渲染标题 + 检测项目树（vue 翻译 CategoryDictList 镜像 react）"
+        "[M04.F06.I01] 两级树渲染计数与未分类缺位（专项父+项目叶+零条目专项恒显）",
+        "[M04.F06.I01] 叶子点击选中切换列表（服务端 inspectionObjectCode 过滤语义）",
+        "[M04.F06.I01] 型号维护：渲染标题 + 检测项目树（vue 翻译 CategoryDictList 镜像 react）",
+        "[M04.F06.I01] 父节点折叠展开徽标恒在"
       ],
       "entry": [
         "src/pages/ModelsPage.vue"
@@ -1472,6 +1475,7 @@
       ],
       "tests": [
         "[M04.F06.I02] 型号维护：新建按钮开弹窗（标题『新建型号』）",
+        "[M04.F06.I02] 新建弹窗形状钉（w-[768px]+备注 textarea rows=4）",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:4472 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:4985 (annot)",
         "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:3351 (annot)",
@@ -1602,7 +1606,8 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "[M04.F08.I01] 等级维护：渲染标题不炸"
+        "[M04.F08.I01] 等级维护：渲染标题不炸",
+        "[M04.F08.I01] 计数全量拉取不被切片截断（386 行>阈值 200，fetchCounts 禁带 pageSize）"
       ],
       "entry": [
         "src/pages/GradesPage.vue"
@@ -1915,6 +1920,7 @@
       ],
       "tests": [
         "[M06.F02.I01] F02 渲染标题 + 检测专项筛选下拉",
+        "[M06.F02.I01] 专项导航树渲染计数过滤与清除（服务端 inspectionSpecialtyCode 语义）",
         "[M06.F02.I01][M06.F02.I02] F02 新建按钮 + 行内 编辑/删除 按钮"
       ],
       "entry": [
@@ -2038,7 +2044,8 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "[M06.F03.I01] F03 渲染标题 + 3 级筛选下拉（专项/项目/标准）"
+        "[M06.F03.I01] F03 渲染标题 + 3 级筛选下拉（专项/项目/标准）",
+        "[M06.F03.I01] 两级树计数叶过滤专项两跳与未分类（页脚=过滤后行数）"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityList.vue"
@@ -2220,7 +2227,8 @@
       ],
       "tests": [
         "[M06.F05.I01] F05 新建 + 删除按钮",
-        "[M06.F05.I01] F05 渲染标题 + 复合主键列表行"
+        "[M06.F05.I01] F05 渲染标题 + 复合主键列表行",
+        "[M06.F05.I01] 备注列改名说明且公式经 KaTeX 渲染非纯文本透传"
       ],
       "entry": [
         "src/features/inspection-capability/CalculationMethodList.vue"

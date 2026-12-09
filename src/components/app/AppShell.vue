@@ -3,7 +3,7 @@
 // AppShell — 业务页统一骨架。2026-09-23 深色侧栏重设计，镜像 react app-shell.tsx：
 // 深色分组侧栏 SidebarNav（menus 树直传，flattenToNavItems 删除）、白底 h-14
 // 头部（应用名 + 登录用户 + 租户切换器 + 退出登录）、根容器 bg-slate-50。
-// BackendSwitcher（2026-09-23 恢复后端切换）放侧栏 footerExtras。
+// 1.C-4（2026-12-09 人裁）：后端切换器只放登录界面（LoginPage），内页挂载已撤。
 //
 // 菜单数据源（ADR-0009）：useBackendMenus() 拉 lab 后端 /api/auth/menus；
 // miss（503 MENUS_UNAVAILABLE）上抛错误态，不静默回退静态树。
@@ -11,7 +11,6 @@ import { computed, onErrorCaptured, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { LogOut } from "lucide-vue-next";
 import SidebarNav from "@/components/app/SidebarNav.vue";
-import BackendSwitcher from "@/components/app/BackendSwitcher.vue";
 import TenantSwitcher from "@/components/app/TenantSwitcher.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
 import Button from "@/components/ui/Button.vue";
@@ -97,9 +96,8 @@ function reloadPage(): void {
         后端 /api/auth/menus miss（503 MENUS_UNAVAILABLE）；demo 兜底已删除，请重登或联系管理员。
       </p>
     </aside>
-    <SidebarNav v-else :menus="backendMenus ?? []" :app-code="APP_CODE" :app-name="APP_NAME">
-      <template #footerExtras><BackendSwitcher /></template>
-    </SidebarNav>
+    <!-- 1.C-4（2026-12-09 人裁）：后端切换器只放登录界面，内页 footerExtras 挂载已撤 -->
+    <SidebarNav v-else :menus="backendMenus ?? []" :app-code="APP_CODE" :app-name="APP_NAME" />
     <main class="flex min-w-0 flex-1 flex-col">
       <header
         class="border-b border-slate-200 flex h-14 items-center gap-4 bg-white/80 px-6 backdrop-blur"

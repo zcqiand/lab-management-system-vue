@@ -2,7 +2,7 @@
 
 > 一句话定位：lab-management-system 多后端家族的 **Vue 前端仓**——react 仓先实现、本仓翻译镜像；只消费契约产物调 API，不实现任何后端 route。
 
-生成日期：2026-09-22 ｜ 锚定 HEAD：776b664 ｜ 生成方式：DeepWiki 风格架构扫描
+生成日期：2026-12-09（1.C-4 切换器收口批随批重制；初版 2026-09-22）｜ 锚定 HEAD：1.C-4 工作区（提交后补）｜ 生成方式：DeepWiki 风格架构扫描 + 随批增量重制
 
 ## 1. 总览
 
@@ -43,7 +43,7 @@ src/
 ├── api/
 │   ├── endpoints/       # orval 生成物（13 tag + model/ 189 个 schema 文件）— 整目录 orval-owned
 │   ├── http-client.ts   # 全局 axios 拦截器 + ApiError
-│   ├── backend-config.ts# env 单 URL
+│   ├── backend-config.ts# 七栈后端寻址（运行时覆盖 + 真默认 nextjs 归一，1.C-4）
 │   └── contracts.ts     # 前端绑定契约 re-export + TOKEN_STORAGE_KEYS
 ├── state/auth.ts        # 4 态 Auth FSM（pinia + 模块级动作）
 ├── composables/use-backend-menus.ts
@@ -56,12 +56,12 @@ src/
 | 模块/目录 | 职责 | 关键文件 |
 |---|---|---|
 | `src/api/endpoints/` | orval 生成物（tags-split）：13 个 tag 文件 + `model/` 全部 DTO；整目录只准生成物 | `auth/auth.ts`、`receipts/receipts.ts`、`model/`（orval.config.ts `clean` 保证无残留） |
-| `src/api/`（手写层） | axios 拦截器装配、ApiError 封装、后端单 URL 配置、前端绑定契约 re-export（TOKEN_STORAGE_KEYS、AuthState 派生） | `http-client.ts`、`backend-config.ts`、`contracts.ts` |
+| `src/api/`（手写层） | axios 拦截器装配、ApiError 封装、七栈后端寻址（运行时覆盖 + 真默认 nextjs 归一——浏览器无覆盖/无效覆盖归一 DEFAULT_BACKEND_KEY，SSR 档保持 env 派生，1.C-4）、前端绑定契约 re-export（TOKEN_STORAGE_KEYS、AuthState 派生） | `http-client.ts`、`backend-config.ts`、`contracts.ts` |
 | `src/state/` | 认证状态真相：pinia store + 模块级 FSM 动作（与 react 仓 auth-context 同构） | `auth.ts`（344 行，4 态 FSM + permissions 缓存 TTL 5min） |
 | `src/router.ts` | 路由：`/login` 公共页 + AppShell 下 24 个懒加载业务页 + 404 兜底 | `router.ts` |
 | `src/pages/` + `src/features/` | 24 页面 + 10 业务域组件（receipts、reports、summary、data-entry、dicts、inspection-capability 等） | `ReceiptsPage.vue` + `features/receipts/ReceiptsList.vue` |
 | `src/components/ui/` | shadcn-vue 原语（Button/Table/Dialog/Select 等），禁手写 UI 原语 | `Table.vue`、`Dialog.vue` |
-| `src/components/app/` | AppShell / SidebarNav / BackendBadge / ConfirmDialog / EmptyState | `AppShell.vue` |
+| `src/components/app/` | AppShell / SidebarNav / BackendSwitcher（登录页 plain 挂载，1.C-4 内页撤挂）/ ConfirmDialog / EmptyState | `AppShell.vue` |
 | `src/composables/` | 后端菜单链路：`GET /auth/menus` → MenuNode 适配 + path 归一化；503 无兜底直抛 ErrorBoundary | `use-backend-menus.ts` |
 | `src/lib/` | env 集中读取（带默认值）、flow-operator、responses、utils | `env.ts` |
 | `scripts/` | 两步 codegen 编排 + 模板索引生成 | `gen-shared.ts`、`gen-template-index.mjs` |
@@ -114,7 +114,7 @@ sequenceDiagram
 | env key | 用途 | 缺失时行为 |
 |---|---|---|
 | `VITE_API_BASE_URL` | 后端单 URL（ADR-0014） | 默认 `http://localhost:5201`（nextjs），有默认值非 fail-fast |
-| `VITE_API_MODE` | UI 显示标签 | 默认 `nextjs` |
+| `VITE_API_MODE` | UI 显示标签（仅 SSR/服务端派生档；浏览器档已归一真默认 nextjs，1.C-4） | 默认 `nextjs` |
 | `VITE_SAAS_BASE_URL` | saas SSO 跳板目标 | 默认 `http://localhost:5101` |
 | `VITE_SAAS_CLIENT_ID` | OAuth authorize 的 client_id | 无本仓默认（Dockerfile 显式烘 `lab-management`） |
 | `VITE_DEV_PORT` | Vite dev 端口 | 默认 `5203`（家族端口分段） |

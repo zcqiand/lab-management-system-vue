@@ -4,9 +4,10 @@
 // 合法集合；localStorage 覆盖（lab.backend.override）优先于 env 缺省；
 // 未知 mode 写覆盖必须 throw（防 localStorage 手改残留脏值静默失效）。
 
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   KNOWN_BACKENDS,
+  DEFAULT_BACKEND_KEY,
   knownBackendsFor,
   clearBackendOverride,
   getActiveBackend,
@@ -14,6 +15,7 @@ import {
   getApiMode,
   setBackendOverride,
 } from "@/api/backend-config";
+import { env } from "@/lib/env";
 
 beforeEach(() => {
   localStorage.clear();
@@ -67,7 +69,7 @@ describe("backend-config 运行时后端选择", () => {
     expect(modes).not.toContain("print");
   });
 
-  it("无覆盖时回落 env 配置（getApiBaseUrl/getApiMode 读同一活动后端）", () => {
+  it("无覆盖时回落活动后端（浏览器档=DEFAULT nextjs 归一，1.C-4；getApiBaseUrl/getApiMode 读同一活动后端）", () => {
     const active = getActiveBackend();
     expect(getApiBaseUrl()).toBe(active.baseUrl);
     expect(getApiMode()).toBe(active.mode);
@@ -84,17 +86,49 @@ describe("backend-config 运行时后端选择", () => {
     expect(getApiMode()).toBe("aspnetcore");
   });
 
-  it("clearBackendOverride 移除覆盖 → 回落 env", () => {
+  it("clearBackendOverride 移除覆盖 → 回落活动后端（浏览器=DEFAULT nextjs，1.C-4）", () => {
     setBackendOverride("springboot");
     clearBackendOverride();
     expect(localStorage.getItem("lab.backend.override")).toBeNull();
-    const active = getActiveBackend();
-    expect(getApiBaseUrl()).toBe(active.baseUrl);
-    expect(getApiMode()).toBe(active.mode);
+    expect(getApiMode()).toBe("nextjs");
+    expect(getApiBaseUrl()).toBe("http://localhost:5201");
   });
 
   it("未知 mode throw（注册表外不落盘）", () => {
     expect(() => setBackendOverride("msw" as Parameters<typeof setBackendOverride>[0])).toThrow();
     expect(localStorage.getItem("lab.backend.override")).toBeNull();
+  });
+});
+
+// 1.C-4（2026-12-09 人裁）：真默认 nextjs——浏览器无覆盖/无效覆盖归一 DEFAULT
+//（「env 默认」档退役）；SSR（无 window）保持 env 派生语义。
+// 本仓 vitest 全 jsdom（window 常在）=浏览器档天然成立；SSR 档用 stubGlobal 模拟。
+describe("1.C-4 真默认 nextjs 归一", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    localStorage.clear();
+  });
+
+  it("DEFAULT_BACKEND_KEY = nextjs（真默认，1.C-4）", () => {
+    expect(DEFAULT_BACKEND_KEY).toBe("nextjs");
+  });
+
+  it("浏览器无覆盖 → 归一 nextjs（dev 表 localhost:5201），env 派生不再兜底", () => {
+    const active = getActiveBackend();
+    expect(active.mode).toBe("nextjs");
+    expect(active.baseUrl).toBe("http://localhost:5201");
+  });
+
+  it("浏览器无效覆盖（跨构建遗留）→ 归一 nextjs", () => {
+    localStorage.setItem("lab.backend.override", "legacy-nginx");
+    expect(getActiveBackend().mode).toBe("nextjs");
+    expect(getActiveBackend().baseUrl).toBe("http://localhost:5201");
+  });
+
+  it("SSR（无 window）→ env 派生保持（.env.test: msw-http/空串）——服务端语义不归一", () => {
+    vi.stubGlobal("window", undefined);
+    const active = getActiveBackend();
+    expect(active.mode).toBe(env.apiMode);
+    expect(active.baseUrl).toBe(env.apiBaseUrl);
   });
 });
