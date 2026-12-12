@@ -171,7 +171,10 @@ function alertError(msg: string): void {
 
 async function submitForm(): Promise<void> {
   // __none__ sentinel 翻译回空串再下发（wire 行为与旧文本框一致）
-  const body: ContractBody = { ...form, inspectionSpecialtyCode: specialtyVal(form.inspectionSpecialtyCode) };
+  const body: ContractBody = {
+    ...form,
+    inspectionSpecialtyCode: specialtyVal(form.inspectionSpecialtyCode),
+  };
   try {
     if (mode.value.kind === "create") {
       await contractsCreateContract(body);
