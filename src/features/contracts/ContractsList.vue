@@ -292,11 +292,11 @@ async function submitForm(): Promise<void> {
               <Input v-model="form.supervisorUnit" />
             </div>
             <div>
-              <Label>送样人</Label>
+              <Label>送检人</Label>
               <Input v-model="form.inspectionPerson" />
             </div>
             <div>
-              <Label>送样人电话</Label>
+              <Label>送检人电话</Label>
               <Input v-model="form.inspectionPhone" />
             </div>
             <div>
