@@ -1,6 +1,6 @@
 # 建築エンジニアリング実験室管理システム · Vue フロントエンド
 
-[简体中文](README.md) | [繁體中文](README.zh-TW.md) | [English](README.en.md) | 日本語
+[English](README.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | 日本語
 
 建築エンジニアリング実験室管理システムの Vue フロントエンド —— react リポジトリの実装をミラーリングします（Vite + Pinia + shadcn-vue）、フロントエンドのみ。
 
