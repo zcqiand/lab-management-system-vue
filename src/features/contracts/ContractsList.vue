@@ -18,7 +18,14 @@ import {
   contractsListContracts,
   contractsUpdateContract,
 } from "@/api/endpoints/contracts/contracts";
-import type { Contract, ContractStatus, ContractsListContractsParams } from "@/api/endpoints/model";
+import { inspectionDictionaryListSpecialties } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
+import type {
+  Contract,
+  ContractStatus,
+  ContractsListContractsParams,
+  InspectionSpecialty,
+} from "@/api/endpoints/model";
+import { normalizeListResponse } from "@/lib/responses";
 import PageHeader from "@/components/app/PageHeader.vue";
 import Button from "@/components/ui/Button.vue";
 import Dialog from "@/components/ui/Dialog.vue";
@@ -50,6 +57,7 @@ type ContractBody = Omit<Contract, "id" | "tenantId" | "createdAt" | "updatedAt"
 
 const EMPTY_BODY: ContractBody = {
   contractCode: "",
+  inspectionSpecialtyCode: "__none__",
   clientUnit: "",
   projectName: "",
   constructionUnit: "",
@@ -57,6 +65,25 @@ const EMPTY_BODY: ContractBody = {
   witness: "",
   status: "active",
 };
+
+// 检测专项下拉源（2026-12-12 用户裁定：文本框改下拉）——检测能力字典 specialties
+// 全量（软降级：字典拉不到就空选项，不拦合同主列表）
+const specialtyOptions = ref<InspectionSpecialty[]>([]);
+
+async function loadSpecialtyOptions(): Promise<void> {
+  try {
+    const res = await inspectionDictionaryListSpecialties({ page: 1, pageSize: 100 });
+    specialtyOptions.value = normalizeListResponse<InspectionSpecialty>(res.data).items;
+  } catch {
+    specialtyOptions.value = [];
+  }
+}
+
+// __none__ 是 reka-ui SelectItem 替代 raw <option value=""> 的 sentinel（InspectionCapabilityList
+// 同款）；提交时翻译回空串，wire 行为与旧文本框一致
+function specialtyVal(v: string | undefined): string {
+  return v && v !== "__none__" ? v : "";
+}
 
 const items = ref<Contract[]>([]);
 // status "__all__" 是 reka-ui 替代 raw <select value=""> 的 sentinel（reka-ui
@@ -99,6 +126,7 @@ async function load(): Promise<void> {
 
 onMounted(() => {
   void load();
+  void loadSpecialtyOptions();
 });
 
 function openCreate(): void {
@@ -112,7 +140,7 @@ function openEdit(c: Contract): void {
     projectName: c.projectName,
     projectLocation: c.projectLocation,
     constructionUnit: c.constructionUnit,
-    inspectionSpecialtyCode: c.inspectionSpecialtyCode,
+    inspectionSpecialtyCode: c.inspectionSpecialtyCode || "__none__",
     buildingUnit: c.buildingUnit,
     supervisorUnit: c.supervisorUnit,
     inspectionPerson: c.inspectionPerson,
@@ -142,12 +170,14 @@ function alertError(msg: string): void {
 }
 
 async function submitForm(): Promise<void> {
+  // __none__ sentinel 翻译回空串再下发（wire 行为与旧文本框一致）
+  const body: ContractBody = { ...form, inspectionSpecialtyCode: specialtyVal(form.inspectionSpecialtyCode) };
   try {
     if (mode.value.kind === "create") {
-      await contractsCreateContract({ ...form });
+      await contractsCreateContract(body);
     } else if (mode.value.kind === "edit") {
       const id = (mode.value as { kind: "edit"; id: string }).id;
-      await contractsUpdateContract(id, { ...form });
+      await contractsUpdateContract(id, body);
     }
     closeDialog();
     await load();
@@ -218,6 +248,25 @@ async function submitForm(): Promise<void> {
               <Label>合同编号 *</Label>
               <Input v-model="form.contractCode" />
             </div>
+            <!-- 2026-12-12 用户裁定：签订日期紧跟合同编号，检测专项（下拉）再跟其后 -->
+            <div>
+              <Label>签订日期 (YYYY-MM-DD)</Label>
+              <Input v-model="form.entrustedDate" />
+            </div>
+            <div>
+              <Label>检测专项</Label>
+              <Select v-model="form.inspectionSpecialtyCode">
+                <SelectTrigger class="border rounded h-9 px-2 text-sm bg-white w-full">
+                  <SelectValue placeholder="未选择" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__none__">未选择</SelectItem>
+                  <SelectItem v-for="s in specialtyOptions" :key="s.code" :value="s.code">
+                    {{ s.code }} {{ s.name }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <div>
               <Label>委托单位 *</Label>
               <Input v-model="form.clientUnit" />
@@ -235,10 +284,6 @@ async function submitForm(): Promise<void> {
               <Input v-model="form.constructionUnit" />
             </div>
             <div>
-              <Label>检测专项</Label>
-              <Input v-model="form.inspectionSpecialtyCode" />
-            </div>
-            <div>
               <Label>建设单位</Label>
               <Input v-model="form.buildingUnit" />
             </div>
@@ -247,11 +292,11 @@ async function submitForm(): Promise<void> {
               <Input v-model="form.supervisorUnit" />
             </div>
             <div>
-              <Label>检测人</Label>
+              <Label>送样人</Label>
               <Input v-model="form.inspectionPerson" />
             </div>
             <div>
-              <Label>检测人电话</Label>
+              <Label>送样人电话</Label>
               <Input v-model="form.inspectionPhone" />
             </div>
             <div>
@@ -273,10 +318,6 @@ async function submitForm(): Promise<void> {
             <div>
               <Label>联系人电话</Label>
               <Input v-model="form.contactPhone" />
-            </div>
-            <div>
-              <Label>委托日期 (YYYY-MM-DD)</Label>
-              <Input v-model="form.entrustedDate" />
             </div>
             <div>
               <Label>状态</Label>
@@ -331,7 +372,7 @@ async function submitForm(): Promise<void> {
             <TableHead class="px-4 py-2 text-left">委托单位</TableHead>
             <TableHead class="px-4 py-2 text-left">见证人</TableHead>
             <TableHead class="px-4 py-2 text-left">状态</TableHead>
-            <TableHead class="px-4 py-2 text-left">委托日期</TableHead>
+            <TableHead class="px-4 py-2 text-left">签订日期</TableHead>
             <TableHead class="px-4 py-2 text-right whitespace-nowrap">操作</TableHead>
           </TableRow>
         </TableHeader>

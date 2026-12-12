@@ -248,7 +248,7 @@ describe("Phase 1.3a — ContractsList 搜索/表单 <Input> 原语回归", () =
 // 锁 3 件事：<Table> 渲染为 div[role=table] / 行 data-fn 落到真实 <div> /
 // TableCell class 经 tailwind-merge 合并（font-mono + text-xs 保留）。
 describe("Phase 2a-2 — ContractsList 列表 <Table> 原语回归", () => {
-  it("<Table> 渲染为 div[role=table]；7 个 <TableHead> 渲染为 div[role=columnheader]，文本顺序 合同编号/项目名称/委托单位/见证人/状态/委托日期/操作", async () => {
+  it("<Table> 渲染为 div[role=table]；7 个 <TableHead> 渲染为 div[role=columnheader]，文本顺序 合同编号/项目名称/委托单位/见证人/状态/签订日期/操作", async () => {
     const { default: ContractsList } = await import("@/features/contracts/ContractsList.vue");
     lastWrapper = mountWithProviders(ContractsList, { global: MOUNT_GLOBAL });
     await flushPromises();
@@ -268,7 +268,7 @@ describe("Phase 2a-2 — ContractsList 列表 <Table> 原语回归", () => {
       "委托单位",
       "见证人",
       "状态",
-      "委托日期",
+      "签订日期",
       "操作",
     ]);
   });
@@ -335,6 +335,40 @@ describe("Phase 1.4 — ContractsList 表单 <Label> 原语回归", () => {
     expect(labels[0].classes()).toContain("peer-disabled:opacity-70");
     // 末尾「状态」label 与 <Select> 同级
     expect(labels[16].text()).toBe("状态");
+  });
+});
+
+// 2026-12-12 用户裁定回归锚（不挂功能 ID，纯视觉裁定）：
+//   1. 签订日期紧跟合同编号（原「委托日期」在表单末段）
+//   2. 检测专项改下拉选择，紧跟签订日期
+//   3. 标签对齐契约用词：检测人→送样人、检测人电话→送样人电话、委托日期→签订日期
+describe("2026-12-12 用户裁定 — ContractsList 表单字段顺序/检测专项下拉/标签用词", () => {
+  it("表单前三个字段=合同编号/签订日期/检测专项；检测专项是下拉（含「未选择」空项）；标签无旧用词", async () => {
+    const { default: ContractsList } = await import("@/features/contracts/ContractsList.vue");
+    lastWrapper = mountWithProviders(ContractsList, { global: MOUNT_GLOBAL });
+    await flushPromises();
+    await new Promise((r) => setTimeout(r, 50));
+    await flushPromises();
+    const createBtn = lastWrapper!.findAll("button").find((b) => b.text() === "新建合同");
+    await createBtn!.trigger("click");
+    await flushPromises();
+
+    const labels = lastWrapper!.findAll("label");
+    expect(labels[0]!.text()).toBe("合同编号 *");
+    expect(labels[1]!.text()).toContain("签订日期");
+    expect(labels[2]!.text()).toBe("检测专项");
+    // 下拉证据：combobox 触发器显示「未选择」（__none__ sentinel 项文本），
+    // 检测专项处不再有 raw <input>
+    const combo = lastWrapper!
+      .findAll('[role="combobox"]')
+      .find((el) => el.text().includes("未选择"));
+    expect(combo).toBeTruthy();
+    // 标签对齐契约用词（送样人/签订日期），旧用词（检测人/委托日期）绝迹
+    const labelText = labels.map((l) => l.text()).join("|");
+    expect(labelText).toContain("送样人");
+    expect(labelText).toContain("送样人电话");
+    expect(labelText).not.toContain("检测人");
+    expect(labelText).not.toContain("委托日期");
   });
 });
 
