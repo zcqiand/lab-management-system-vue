@@ -341,7 +341,8 @@ describe("Phase 1.4 — ContractsList 表单 <Label> 原语回归", () => {
 // 2026-12-12 用户裁定回归锚（不挂功能 ID，纯视觉裁定）：
 //   1. 签订日期紧跟合同编号（原「委托日期」在表单末段）
 //   2. 检测专项改下拉选择，紧跟签订日期
-//   3. 标签对齐契约用词：检测人→送样人、检测人电话→送样人电话、委托日期→签订日期
+//   3. 标签对齐契约用词：检测人→送检人、检测人电话→送检人电话、委托日期→签订日期
+//      （送检用词为 2026-12-12 第二次裁定「所有送样人改为送检人」终版）
 describe("2026-12-12 用户裁定 — ContractsList 表单字段顺序/检测专项下拉/标签用词", () => {
   it("表单前三个字段=合同编号/签订日期/检测专项；检测专项是下拉（含「未选择」空项）；标签无旧用词", async () => {
     const { default: ContractsList } = await import("@/features/contracts/ContractsList.vue");
@@ -363,11 +364,12 @@ describe("2026-12-12 用户裁定 — ContractsList 表单字段顺序/检测专
       .findAll('[role="combobox"]')
       .find((el) => el.text().includes("未选择"));
     expect(combo).toBeTruthy();
-    // 标签对齐契约用词（送样人/签订日期），旧用词（检测人/委托日期）绝迹
+    // 标签对齐契约用词（送检人/签订日期），旧用词（检测人/送样人/委托日期）绝迹
     const labelText = labels.map((l) => l.text()).join("|");
-    expect(labelText).toContain("送样人");
-    expect(labelText).toContain("送样人电话");
+    expect(labelText).toContain("送检人");
+    expect(labelText).toContain("送检人电话");
     expect(labelText).not.toContain("检测人");
+    expect(labelText).not.toContain("送样人");
     expect(labelText).not.toContain("委托日期");
   });
 });
