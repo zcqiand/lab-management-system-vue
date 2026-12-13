@@ -42,6 +42,11 @@ ENV VITE_SAAS_CLIENT_ID=lab-management
 # prod 包落 env.ts localhost:5215 兜底（用户浏览器不可达，报告预览 Failed to
 # fetch；react ab0c272 前科第二犯同款）。print CORS 白名单已放行本域（8a63d0d）。
 ENV VITE_PRINT_API_URL=https://lab-print.xiangru.uk
+# rules 服务直连（REQ-2026-044 批②：M06/M04 域收敛 rules，镜像 react 同款补烘——
+# src/lib/env.ts rulesApiUrl 消费 VITE_LAB_RULES_API_URL。**必须随 env 契约扩键
+# 同批补烘**（同上 print 前科纪律）：漏烘=prod 包落 localhost:5214 兜底，M06/M04
+# 全域 Failed to fetch。rules CORS 白名单随批② Task 17 放行本域。
+ENV VITE_LAB_RULES_API_URL=https://lab-rules.xiangru.uk
 # prebuild hook (gen:shared) 自动跑;需要 ../lab-management-system-shared 存在
 # CI 通过 git clone ../lab-management-system-shared 提供;本地 docker build 用户自负责
 RUN npm run build

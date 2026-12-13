@@ -43,4 +43,31 @@ export default defineConfig({
       },
     },
   },
+  // REQ-2026-044 批②（ADR-0061 2026-12-13 人裁）：M06/M04 域 SSOT 迁 rules 仓，
+  // 生成源切换双 entry——本 entry 后跑（clean 只挂 lab entry，本 entry 追加写），
+  // 产出 M06/M04 tag 目录，tag/operationId 与旧 shared 生成物同形状，业务 import
+  // 零改动（react/angular 同构已验字节全等）。
+  labRules: {
+    input: {
+      target: "../lab-management-system-rules/generated/openapi/openapi.yaml",
+      filters: {
+        mode: "exclude",
+        tags: ["frontend-bind-meta"],
+      },
+    },
+    output: {
+      mode: "tags-split",
+      target: "./src/api/endpoints",
+      schemas: "./src/api/endpoints/model",
+      client: "vue-query",
+      override: {
+        useDates: false,
+        query: {
+          useQuery: true,
+          useInfinite: false,
+          signal: true,
+        },
+      },
+    },
+  },
 });

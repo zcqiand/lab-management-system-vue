@@ -12,6 +12,7 @@
 
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { getApiBaseUrl } from "./backend-config";
+import { resolveRulesBase } from "./rules-dispatch";
 
 export class ApiError extends Error {
   status: number;
@@ -68,7 +69,11 @@ export function installHttpClient(
 
   axios.interceptors.request.use((config: InternalAxiosRequestConfig) => {
     if (!config.baseURL) {
-      config.baseURL = getApiBaseUrl();
+      // rules 域直连分流（REQ-2026-044 批②镜像 react 同款；前缀 SSOT 见
+      // rules-dispatch.ts）——rules 域端点 baseURL 换 rules 服务，其余维持
+      // nextjs 单 URL 链路。rules 侧 CORS 白名单放行本仓 origin。
+      const rulesBase = resolveRulesBase(config.url ?? "");
+      config.baseURL = rulesBase ?? getApiBaseUrl();
     }
     const token = currentGetToken();
     // _retry 的重放请求已由 401 handler 写入新 Authorization，

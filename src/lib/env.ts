@@ -25,6 +25,11 @@ export const env = {
   //  5215 = lab-print 端口（家族值表 docs/families/lab.md）；print 侧 CORS 白名单
   //  已放行本仓 dev origin（print 批 8a63d0d）。
   printApiUrl: readEnv("VITE_PRINT_API_URL", "http://localhost:5215"),
+
+  // === rules 服务（M06/M04 域浏览器跨域直连，REQ-2026-044 批②）===
+  //  5214 = lab-rules 端口（家族值表 docs/families/lab.md）；分流判定 SSOT 见
+  //  src/api/rules-dispatch.ts（镜像 lab-react env.ts 同款）。dev 默认 5214。
+  rulesApiUrl: readEnv("VITE_LAB_RULES_API_URL", "http://localhost:5214"),
 } as const;
 
 function readEnv(key: string, fallback: string): string {
