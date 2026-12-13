@@ -16,7 +16,14 @@ import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { FlaskConical } from "lucide-vue-next";
 import { useAuthStore, setSession } from "@/state/auth";
-import { getApiBaseUrl, getApiMode } from "@/api/backend-config";
+import {
+  getApiBaseUrl,
+  getApiMode,
+  getActiveBackend,
+  setBackendOverride,
+  KNOWN_BACKENDS,
+  type BackendMode,
+} from "@/api/backend-config";
 import BackendSwitcher from "@/components/app/BackendSwitcher.vue";
 import { env } from "@/lib/env";
 import { authSsoAuthorize, authSsoCallback } from "@/api/endpoints/auth/auth";
@@ -105,6 +112,35 @@ async function startSsoFlow(): Promise<void> {
   if (st.kind !== "anonymous" && st.kind !== "idle") return;
   ssoFlowStarted = true;
   try {
+    // 阶段 2 的 authorize 抽成局部函数（定义在分支前，回调分支的重走入口与
+    // 流尾常规入口共用——1.C-5）：① 流尾无回调参数 ② backend 回传落地后重走。
+    const runAuthorize = async (): Promise<void> => {
+      status.value = `未登录，正在跳 SaaS 多租户多应用身份平台（backend=${getApiMode()}）…`;
+      const fromParam = from.value;
+      const csrfState = generateOauthState();
+      sessionStorage.setItem(SSO_STATE_STORAGE_KEY, csrfState);
+      try {
+        const resp = await authSsoAuthorize({
+          response_type: "code" satisfies OAuthResponseType,
+          client_id: OAUTH_CLIENT_ID,
+          redirect_uri: computeRedirectUri(fromParam),
+          state: csrfState,
+        });
+        const data = resp.data as { authorizeUrl?: string };
+        const url = data?.authorizeUrl;
+        if (url) {
+          window.location.href = url;
+        } else {
+          status.value = "authorizeUrl 缺失，请检查 msw / saas 配置";
+          sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
+        }
+      } catch (err) {
+        status.value = `SSO 跳转失败（${(err as Error).message ?? "unknown"}）`;
+        sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
+        // 失败后允许重新触发 (清掉 guard)
+        ssoFlowStarted = false;
+      }
+    };
     // 阶段 1：OAuth 2.0 授权码模式（RFC 6749 §4.1）
     // saas 回跳带 ?code=&state= → 验 state（防 CSRF）→ POST sso/callback 换 lab JWT
     const code = typeof route.query.code === "string" ? route.query.code : null;
@@ -120,6 +156,39 @@ async function startSsoFlow(): Promise<void> {
       }
       // state 验证通过立即清掉（一次性）
       sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
+
+      // 跳板回传的后端选择（2026-12-13 人裁 1.C-5：回传 backend 参数接线）：
+      // saas 登录页切换器选择随 OAuth 回跳以 ?backend= 带回。state 校验通过后才
+      // 落地（防伪造 URL 翻用户后端偏好）；无效 key 忽略；与当前同值不落覆盖
+      // （无谓写入）。落地后基址变化：旧 code 只与旧后端的 authorize 配对
+      // （cookie 按 host 共享不分端口），换 token 必 INVALID_GRANT——清残留
+      // 并对新后端重走 authorize（正典镜像 lab-nextjs 记账链语义；runAuthorize
+      // 调用时新鲜读模式，基址由 http-client 拦截器实时应用）。
+      const backendParam = typeof route.query.backend === "string" ? route.query.backend : null;
+      if (
+        backendParam &&
+        KNOWN_BACKENDS.some((b) => b.mode === backendParam) &&
+        getActiveBackend().mode !== backendParam
+      ) {
+        setBackendOverride(backendParam as BackendMode);
+        // 清残留（backend 同批清——落地即消费，残留 reload 会二次触发落地链）
+        const restartQuery = { ...route.query };
+        delete restartQuery.code;
+        delete restartQuery.state;
+        delete restartQuery.backend;
+        const restartSearch = new URLSearchParams(
+          Object.entries(restartQuery).map(([k, v]) => [k, String(v)]),
+        ).toString();
+        window.history.replaceState(
+          null,
+          "",
+          window.location.pathname + (restartSearch ? `?${restartSearch}` : ""),
+        );
+        status.value = `检测到后端已切换（${backendParam}），正在对新后端重走 SSO…`;
+        await runAuthorize();
+        return;
+      }
+
       // 清掉 URL 上的 code/state（防 reload 重复触发阶段 1）
       const cleanUrl =
         window.location.pathname +
@@ -154,32 +223,9 @@ async function startSsoFlow(): Promise<void> {
       return;
     }
 
-    // 阶段 2：无回调参数 → 调 authorize 让 saas 跳过来
-    status.value = `未登录，正在跳 SaaS 多租户多应用身份平台（backend=${apiMode}）…`;
-    const fromParam = from.value;
-    const csrfState = generateOauthState();
-    sessionStorage.setItem(SSO_STATE_STORAGE_KEY, csrfState);
-    try {
-      const resp = await authSsoAuthorize({
-        response_type: "code" satisfies OAuthResponseType,
-        client_id: OAUTH_CLIENT_ID,
-        redirect_uri: computeRedirectUri(fromParam),
-        state: csrfState,
-      });
-      const data = resp.data as { authorizeUrl?: string };
-      const url = data?.authorizeUrl;
-      if (url) {
-        window.location.href = url;
-      } else {
-        status.value = "authorizeUrl 缺失，请检查 msw / saas 配置";
-        sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
-      }
-    } catch (err) {
-      status.value = `SSO 跳转失败（${(err as Error).message ?? "unknown"}）`;
-      sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
-      // 失败后允许重新触发 (清掉 guard)
-      ssoFlowStarted = false;
-    }
+    // 阶段 2：无回调参数 → 调 authorize 让 saas 跳过来（authorize 体已抽 runAuthorize，
+    // 定义在分支前）
+    await runAuthorize();
   } catch {
     // 兜底: 任何未捕获的异常 → 重置 guard 允许下次重试
     ssoFlowStarted = false;

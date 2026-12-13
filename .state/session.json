@@ -1,13 +1,11 @@
 {
-  "current_task": "REQ-2026-043 锚位重排 + 任务取消回活镜像批（已收官：a7e6c46 已推，tag v0.3.12-20261206 部署 CI 在跑）",
+  "current_task": "1.C-5 接收端落地收官（2026-12-13 人裁：OAuth 回跳带 backend 参数）",
   "done": [
-    "镜像 nextjs c916174+830d284：接样页锚位重排（新建 I03/编辑 I04/删除 I05/过滤器 I11/提交摘锚）+ 树两行（I11 mirror 免批 + F02.I03 回活人批通道两令牌）",
-    "任务取消功能落地 M03.F02.I03：PUT /task assigneeName=空串 + catch→alert；守卫测试 4 例新文件；既有挂 ID 翻转",
-    "red-first 9 例红取证→44/44 绿→TRACE_MAP=1 trace 再生 418/418 死引用清零→全门 L0-L5 exit 0",
-    "CHANGELOG 入账（含不镜像记档三条：5b3a36f/6994bd6/6517279）"
+    "1.C-5 接收端（2026-12-13 人裁，正典镜像 lab-nextjs 接收端）：LoginPage.vue 阶段 2 authorize 抽 runAuthorize() 局部函数（流尾+重走共用；getApiMode 调用时新鲜读，基址由 http-client 拦截器实时应用）；backend apply 块 state 校验通过后（KNOWN_BACKENDS.some+同值不写覆盖；落地即清 code/state/backend→replaceState→重走 authorize）；tests/features/auth/loginPageBackendParam.dom.test.ts 4 例；红证=唯一红等待覆盖落地超时 gate L4 在案 → phase --to green → 实现；全量门 L0-L5 exit 0（2026-12-13）",
+    "脚手架坑两枚：VTU mount 默认 detached div（document.body.querySelector 恒空，断言走 wrapper）；__testReset 组件外调用前须 setActivePinia(createPinia())",
+    "前批（REQ-2026-043 锚位重排 a7e6c46）已收官推远端"
   ],
   "next": [
-    "等 tag v0.3.12-20261206 CI test+deploy 双绿后探活 https://lab-vue.xiangru.uk",
     "family 治理：树 I03 行文与 react/nextjs 机器 diff 核验（下批空闲时）"
   ],
   "open_questions": [
