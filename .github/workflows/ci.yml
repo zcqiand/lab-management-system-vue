@@ -30,6 +30,11 @@ jobs:
         run: git clone --depth 1 https://x-access-token:${GITHUB_TOKEN}@github.com/zcqiand/lab-management-system-shared.git ../lab-management-system-shared
       - name: Checkout msw sibling
         run: git clone --depth 1 https://x-access-token:${GITHUB_TOKEN}@github.com/zcqiand/lab-management-system-msw.git ../lab-management-system-msw
+      # rules sibling（REQ-2026-044 批② 2026-12-14：orval labRules 双 entry 读
+      # ../lab-management-system-rules/generated/openapi/openapi.yaml——CI 缺 rules
+      # sibling = gen:shared ENOENT 连红，vue 49147977499 实锤指纹）
+      - name: Checkout rules sibling
+        run: git clone --depth 1 https://x-access-token:${GITHUB_TOKEN}@github.com/zcqiand/lab-management-system-rules.git ../lab-management-system-rules
       - name: Install dependencies
         run: npm ci
       - name: gen:shared
