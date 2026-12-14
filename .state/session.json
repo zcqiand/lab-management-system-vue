@@ -1,20 +1,20 @@
 {
-  "current_task": "1.C-5 接收端落地收官（2026-12-13 人裁：OAuth 回跳带 backend 参数）",
+  "schema": 1,
+  "project": "lab-management-system-vue",
+  "updated_at": "2026-12-14",
+  "current_task": "REQ-2026-044 批② 树镜像 descope 落盘收口",
   "done": [
-    "1.C-5 接收端（2026-12-13 人裁，正典镜像 lab-nextjs 接收端）：LoginPage.vue 阶段 2 authorize 抽 runAuthorize() 局部函数（流尾+重走共用；getApiMode 调用时新鲜读，基址由 http-client 拦截器实时应用）；backend apply 块 state 校验通过后（KNOWN_BACKENDS.some+同值不写覆盖；落地即清 code/state/backend→replaceState→重走 authorize）；tests/features/auth/loginPageBackendParam.dom.test.ts 4 例；红证=唯一红等待覆盖落地超时 gate L4 在案 → phase --to green → 实现；全量门 L0-L5 exit 0（2026-12-13）",
-    "脚手架坑两枚：VTU mount 默认 detached div（document.body.querySelector 恒空，断言走 wrapper）；__testReset 组件外调用前须 setActivePinia(createPinia())",
-    "前批（REQ-2026-043 锚位重排 a7e6c46）已收官推远端"
+    "REQ-2026-044 批② rules 承接面+摘面 L0-L5",
+    "批③ rules 直连首装(97fe120)",
+    "v0.3.59 部署红=orval ENOENT 实锤→Dockerfile 补 clone rules sibling(ad37615)",
+    "v0.3.60-20261214 复航 tag 已推，盯守中",
+    "批② 树镜像 descope 81 行落盘（byte-equal 验讫）"
   ],
   "next": [
-    "family 治理：树 I03 行文与 react/nextjs 机器 diff 核验（下批空闲时）"
+    "v0.3.60 deploy 绿→prod 探活(Mozilla UA)",
+    "全绿后 REQ §6 补探活注记"
   ],
-  "open_questions": [
-    "M05.F01.I01/I05 废弃镜像面 + M06.F05.I03 描述漂移两条人裁仍挂账（上批遗留）"
-  ],
-  "dont": [
-    "树提案令牌一写一焚；批准器会重写提案文件，写完必读盘回验再写树",
-    "后台 Bash cwd 钉死——gate.py/tree_change.py 一律 cd suite 根跑",
-    "pre_bash_guard 会误拦命令文本含受保护路径的 git add——改用 git add -A 后 reset 过程态",
-    "守卫测试 not.toMatch 会拦注释里的 ID 字样（M03.F03.I15 注记踩过）——注释措辞避开树 ID"
-  ]
+  "open_questions": [],
+  "dont": "orval input sibling 扩面必须随 Dockerfile clone 链同批",
+  "last_gate_passed_at": "2026-12-14"
 }

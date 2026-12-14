@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- docs(tree): **树镜像 descope——M06 F01-F10 + M04 F06-F09 81 镜像行翻已废弃（REQ-2026-044 批② sibling 同步批，ADR-0061 人裁凭证，2026-12-14）**——确定性变换脚本产 candidate+patch 文摘（suite _work/descope-transform.py），模型只做转录式小步 Edit（每段提案→--approve→单次 Edit，禁整文件单发 Write），byte-equal 终验；本仓措辞：orval 生成源切 rules yaml，前端直连 rules。
+
 - fix(deploy): **Dockerfile 补 clone rules sibling——批② labRules orval entry 的 Docker build 前置件（REQ-2026-044，v0.3.59 首航实锤 run 49200243627）**——orval.config.ts 批② 起 labRules entry 读 `../lab-management-system-rules/generated/openapi/openapi.yaml`（生成物已入库 clone 即得），而 Dockerfile builder 段此前只 clone shared 一个 sibling → deploy job `npm run build`（prebuild gen:shared）orval ENOENT，`Cannot read file .../lab-management-system-rules/generated/openapi/openapi.yaml` exit 1 deploy 红。修=shared clone 后追加 rules sibling clone（nextjs/react 同款同 commit 落地）。**兄弟仓同步清单**：lab-react / lab-nextjs（同 commit 各自落地）。
 
 - fix(contracts): **未选择检测专项时 payload 省键——显式空串撞后端 FK 500 根修（2026-12-14 e2e 批③复跑实证）**——ContractsList.vue submitForm 此前 `specialtyVal` 把 `__none__` sentinel 翻译回**空串**无条件下发（注释「与旧文本框一致」），但合同表 inspection_specialty_code 为 FK 列：缺键=NULL 201、显式 `""`=FK 违例 500（POST /api/contracts 实锤；nextjs REF 同场景整键省略 201）。修=真选中才写键，未选择 `delete body.inspectionSpecialtyCode`（JSON 序列化即无键）；编辑态带专项回填照旧下发。**测试**：contractsList.dom.test.ts 新 describe「检测专项未选择——payload 不携带空串键」（openForm 六必填 → 创建 → 断言 axios.post body 无该键；挪入 Phase 2e-3 describe 作用域取 openForm 局部函数——顶层自挂 describe 拿不到）。**TDD 实录**：红证两轮——首红 ReferenceError（作用域缺陷，非断言红，作废）→ 挪位后回退实现补真红（`to not have property` 实锤）→ gate L4 取证（07:15:28 levels=[L4]）→ 实现 → 17/17 绿 → e2e contract-crud vue 4/4 绿。**挂账候选**：后端对显式空串 500（无 400 校验信封）为健壮性缺口，属后端面另批（本批只收前端 wire 对齐）。
