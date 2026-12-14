@@ -431,4 +431,27 @@ describe("Phase 2e-3 — ContractsList 表单弹窗走 Dialog 底座", () => {
 
     expect(w.find('[role="dialog"]').exists()).toBe(false);
   });
+  it("未选择时 POST body 无 inspectionSpecialtyCode 键（对齐 nextjs wire：省键≠空串）", async () => {
+    const w = await openForm();
+    const dialog = w.find('[role="dialog"]');
+    const inputs = dialog.findAll("input");
+    // 0=合同编号 1=签订日期 2=委托单位 3=项目名称 4=项目地点 5=施工单位
+    // 6=建设单位 7=监理单位 8=送检人 9=送检人电话 10=见证单位 11=见证人
+    await inputs[0]!.setValue("E2E-CT-OMIT");
+    await inputs[2]!.setValue("E2E 委托单位");
+    await inputs[3]!.setValue("E2E 项目");
+    await inputs[5]!.setValue("E2E 施工单位");
+    await inputs[10]!.setValue("E2E 见证单位");
+    await inputs[11]!.setValue("E2E 见证人");
+    await dialog
+      .findAll("button")
+      .find((b) => b.text() === "创建")!
+      .trigger("click");
+    await flushPromises();
+
+    const calls = vi.mocked(axios.post).mock.calls;
+    expect(calls.length).toBeGreaterThan(0);
+    const body = calls.at(-1)![1] as Record<string, unknown>;
+    expect(body).not.toHaveProperty("inspectionSpecialtyCode");
+  });
 });

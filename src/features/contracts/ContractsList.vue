@@ -170,11 +170,13 @@ function alertError(msg: string): void {
 }
 
 async function submitForm(): Promise<void> {
-  // __none__ sentinel 翻译回空串再下发（wire 行为与旧文本框一致）
-  const body: ContractBody = {
-    ...form,
-    inspectionSpecialtyCode: specialtyVal(form.inspectionSpecialtyCode),
-  };
+  // __none__ sentinel 翻译后仅在真选中时下发——未选择=省键（undefined 序列化即无），
+  // 不发显式空串：后端 FK 列空串必 500（2026-12-14 e2e vue 创建合同实证；
+  // nextjs wire 同款为省键，REF 对齐）。
+  const body: ContractBody = { ...form };
+  const specialty = specialtyVal(form.inspectionSpecialtyCode);
+  if (specialty) body.inspectionSpecialtyCode = specialty;
+  else delete body.inspectionSpecialtyCode;
   try {
     if (mode.value.kind === "create") {
       await contractsCreateContract(body);
