@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- chore(orval): **labRules entry 退役——M06/M04 SSOT 回归 shared 全量 spec（REQ-2026-044 批④ ADR-0062，2026-12-14）**——shared `6b5b6a4` 全量 spec 复活 M06/M04 面，主 lab entry 直吃全量 spec 重新覆盖 8 个 M06/M04 tag 目录（endpoints 零 diff 实证，与批② 双 entry regen 零 diff 先例同构）；`orval.config.ts` 摘 labRules entry（其源 rules 仓 generated/openapi/openapi.yaml 随批④ SSOT 回归已物理删除）。**M06→rules 调用地址分流不变**：transport 层 rules-dispatch（axios 拦截器按路径前缀分流，`src/api/rules-dispatch.ts` SSOT）对生成面无感知。`.state/last-gen-shared.json` marker 推进 `6b5b6a4`；`.state/alignment.json` 随批② 树镜像 descope 收账。gate L0-L5 全绿。**兄弟仓同步清单**：lab-react（2e0d031 同批收官）/ lab-angular / lab-react-native / lab-nextjs 同形状同批；swift/android/harmonyos 消费全量 spec 零 diff 不进本波。
+
 - docs(tree): **树镜像 descope——M06 F01-F10 + M04 F06-F09 81 镜像行翻已废弃（REQ-2026-044 批② sibling 同步批，ADR-0061 人裁凭证，2026-12-14）**——确定性变换脚本产 candidate+patch 文摘（suite _work/descope-transform.py），模型只做转录式小步 Edit（每段提案→--approve→单次 Edit，禁整文件单发 Write），byte-equal 终验；本仓措辞：orval 生成源切 rules yaml，前端直连 rules。
 
 - fix(deploy): **Dockerfile 补 clone rules sibling——批② labRules orval entry 的 Docker build 前置件（REQ-2026-044，v0.3.59 首航实锤 run 49200243627）**——orval.config.ts 批② 起 labRules entry 读 `../lab-management-system-rules/generated/openapi/openapi.yaml`（生成物已入库 clone 即得），而 Dockerfile builder 段此前只 clone shared 一个 sibling → deploy job `npm run build`（prebuild gen:shared）orval ENOENT，`Cannot read file .../lab-management-system-rules/generated/openapi/openapi.yaml` exit 1 deploy 红。修=shared clone 后追加 rules sibling clone（nextjs/react 同款同 commit 落地）。**兄弟仓同步清单**：lab-react / lab-nextjs（同 commit 各自落地）。
