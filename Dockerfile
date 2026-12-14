@@ -17,12 +17,10 @@ RUN npm config set registry https://registry.npmmirror.com
 RUN apk add --no-cache git ca-certificates
 
 # 拉 sibling 仓（gen:shared 需要；msw file: 依赖已移除 -- ADR-0012 运行时 import 清零）
+# rules sibling 已退役（REQ-2026-044 批④ ADR-0062：labRules orval entry 退役，
+# gen:shared 不再读 rules yaml——批② 的 clone 步骤随批④ 摘除；CI test job 的
+# rules sibling clone 保留，global-setup :5214 活体仍需兄弟仓在位）
 RUN git clone --depth 1 https://github.com/zcqiand/lab-management-system-shared.git ../lab-management-system-shared
-
-# rules sibling（REQ-2026-044 批② labRules orval entry 读
-# ../lab-management-system-rules/generated/openapi/openapi.yaml——生成物已入库，
-# clone 即得。v0.3.59 首航实锤漏 clone=Docker build orval ENOENT deploy 红）
-RUN git clone --depth 1 https://github.com/zcqiand/lab-management-system-rules.git ../lab-management-system-rules
 
 COPY package.json package-lock.json ./
 # 用 npm install 不是 npm ci（历史遗留：曾引用 file:../lab-management-system-msw 导致
