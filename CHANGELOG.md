@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- chore(gen-shared): marker 刷至 shared ec07ab2（2026-12-22 CT SSOT §3 staleness 零 diff 收账批）——落后 1 commit（ec07ab2=门禁状态落账非契约），gen 复跑生成物零 diff，仅补 marker 同步账。本仓门 2026-12-22 fix2 轮 rc=0（树字节不变）。
 - docs(screenshots): **截图审核批①正式件入库（27 张，2026-12-21）**——按功能子项编号+序号命名（M03.F01.I01-01.png 形；dashboard/inspection-calculation-rules 树未挂编号回退 slug），来源=lab-management-system-e2e ui-review 截图 tour 分发（teardown copyShotsToRepos，白名单=manifest 桩）；再生=跑 e2e 仓截图 tour。书/课件天然素材。
 
 - chore(docker): **Dockerfile rules sibling clone 退役（REQ-2026-044 批④ ADR-0062 挂账收口，2026-12-14）**——builder 段独立 rules sibling clone RUN 摘除（批② labRules orval entry 前置件；批④ labRules entry 退役后 gen:shared 不再读 rules yaml，build 期 clone 随批④ 摘除）——**CI test job 的 rules sibling clone 保留**（rules 域直连镜像批 bc68603 起 global-setup 以 rules :5214 活体为测试前置，兄弟仓在位仍是硬依赖，撤了=spawn ENOENT 连红前科）。纯 build 期 dead-weight 摘除，零运行时影响；gate L0-L5 全绿。**兄弟仓同步清单**：lab-react / lab-nextjs 同款同批。
