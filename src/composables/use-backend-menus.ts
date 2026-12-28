@@ -21,6 +21,8 @@
 import { onErrorCaptured, onMounted, onUnmounted, ref } from "vue";
 import { authGetMenus } from "@/api/endpoints/auth/auth";
 import type { MenuNode as ContractMenuNode } from "@/api/endpoints/model";
+import { DEFAULT_LOCALE } from "@/i18n/messages";
+import { getLocale } from "@/i18n/index";
 
 export interface MenuNode {
   id: string;
@@ -51,7 +53,11 @@ export function useBackendMenus(): {
 
   onMounted(() => {
     loading.value = true;
-    authGetMenus()
+    // B 案镜像波（2026-12-29，正典=lab-nextjs menus route，react 仓同批）：
+    // 非 default locale 透传 Accept-Language，后端按首主子标签选 en 孪生树；
+    // 默认 zh-CN 不带头（请求形状不变，与 withLocaleParam 非默认才带同口径）。
+    const locale = getLocale();
+    authGetMenus(locale === DEFAULT_LOCALE ? undefined : { headers: { "Accept-Language": locale } })
       .then((resp) => {
         if (cancelled) return;
         data.value = resp.data.map(adaptContractMenu);

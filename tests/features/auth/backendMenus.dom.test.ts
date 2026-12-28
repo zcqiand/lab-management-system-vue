@@ -20,13 +20,17 @@ import { __testActions, __testReset } from "@/state/auth";
 
 type MockResponse = { status: number; data: unknown };
 const queue: MockResponse[] = [];
-const calls: { method: string; url: string }[] = [];
+const calls: { method: string; url: string; acceptLanguage?: unknown }[] = [];
 
 vi.mock("axios", () => ({
   default: {
     isAxiosError: (e: unknown) => e instanceof Error && "response" in (e as object),
-    get: async (url: string) => {
-      calls.push({ method: "GET", url });
+    get: async (url: string, config?: { headers?: Record<string, unknown> }) => {
+      calls.push({
+        method: "GET",
+        url,
+        acceptLanguage: config?.headers?.["Accept-Language"],
+      });
       const r = queue.shift();
       if (!r || r.status >= 400) {
         throw Object.assign(new Error(`HTTP ${r?.status ?? "no-mock"}`), { response: r });
@@ -51,6 +55,7 @@ vi.mock("axios", () => ({
 }));
 
 import { useBackendMenus, type MenuNode } from "@/composables/use-backend-menus";
+import { setLocale } from "@/i18n/index";
 
 // -- fixtures：契约形状（shared tsp MenuNode{id,label,path?,icon?,children?}）---
 
@@ -119,6 +124,7 @@ beforeEach(() => {
   setActivePinia(pinia);
   __testReset();
   localStorage.clear();
+  setLocale("zh-CN");
 });
 
 describe("M01.F04.I01 useBackendMenus", () => {
@@ -227,4 +233,34 @@ describe("M01.F04.I01 useBackendMenus", () => {
     expect(hrefs).not.toContain("/receipts?stage=task_assignment");
     expect(hrefs).not.toContain("/dashboard");
   });
+
+  // B 案镜像波（2026-12-29，正典=lab-nextjs menus route Accept-Language 选键，
+  // react 仓同批）：非 default locale 请求透传 Accept-Language，后端按首主子
+  // 标签选 en 孪生树；默认 zh-CN 不带头（请求形状不变）。
+  fnTest(
+    ["M01.F04.I01"],
+    "en locale：请求携带 Accept-Language: en（后端选 en 孪生树）",
+    async () => {
+      setLocale("en");
+      await toAuthenticated();
+      queue.push({ status: 200, data: CONTRACT_MENUS });
+      await mountShell();
+
+      const menusCall = calls.find((c) => c.method === "GET" && c.url === "/api/auth/menus");
+      expect(menusCall?.acceptLanguage).toBe("en");
+    },
+  );
+
+  fnTest(
+    ["M01.F04.I01"],
+    "默认 zh-CN：不带 Accept-Language 头（请求形状不变，默认无头全兼容）",
+    async () => {
+      await toAuthenticated();
+      queue.push({ status: 200, data: CONTRACT_MENUS });
+      await mountShell();
+
+      const menusCall = calls.find((c) => c.method === "GET" && c.url === "/api/auth/menus");
+      expect(menusCall?.acceptLanguage).toBeUndefined();
+    },
+  );
 });
