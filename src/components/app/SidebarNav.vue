@@ -15,6 +15,7 @@ import { useRoute } from "vue-router";
 import { ChevronLeft, ChevronRight } from "lucide-vue-next";
 import { cn } from "@/lib/utils";
 import { APP_VERSION } from "@/lib/app-meta";
+import { t } from "@/i18n";
 import SidebarNavLeaf from "@/components/app/SidebarNavLeaf.vue";
 import type { MenuNode } from "@/composables/use-backend-menus";
 
@@ -116,7 +117,7 @@ function toggleGroup(code: string): void {
     :data-collapsed="effectiveCollapsed"
     data-fn="M01.F04.I01"
     data-testid="sidebar-nav"
-    aria-label="主导航"
+    :aria-label="t('sidebar.mainNav')"
   >
     <!-- 品牌头：渐变 Logo + 应用名/appCode + 收起 toggle -->
     <div
@@ -147,8 +148,8 @@ function toggleGroup(code: string): void {
         type="button"
         class="ml-auto inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-white/60 hover:bg-white/10 hover:text-white"
         :class="cn(effectiveCollapsed && 'ml-0')"
-        :title="effectiveCollapsed ? '展开菜单' : '收起菜单'"
-        :aria-label="effectiveCollapsed ? '展开菜单' : '收起菜单'"
+        :title="effectiveCollapsed ? t('sidebar.expandMenu') : t('sidebar.collapseMenu')"
+        :aria-label="effectiveCollapsed ? t('sidebar.expandMenu') : t('sidebar.collapseMenu')"
         :aria-expanded="!effectiveCollapsed"
         data-testid="sidebar-toggle"
         @click="toggleCollapsed"
@@ -159,19 +160,19 @@ function toggleGroup(code: string): void {
     </div>
 
     <!-- 菜单树 -->
-    <nav class="flex-1 overflow-y-auto px-2 py-3" aria-label="菜单树">
+    <nav class="flex-1 overflow-y-auto px-2 py-3" :aria-label="t('sidebar.menuTree')">
       <p
         v-if="menus === null"
         :class="cn('text-xs text-white/40', effectiveCollapsed ? 'text-center' : 'px-3')"
         data-testid="sidebar-menus-loading"
       >
-        {{ effectiveCollapsed ? "…" : "（菜单加载中）" }}
+        {{ effectiveCollapsed ? "…" : t("sidebar.menuLoading") }}
       </p>
       <p
         v-else-if="menus.length === 0"
         :class="cn('text-xs text-white/40', effectiveCollapsed ? 'text-center' : 'px-3')"
       >
-        {{ effectiveCollapsed ? "—" : "（无菜单）" }}
+        {{ effectiveCollapsed ? "—" : t("sidebar.noMenus") }}
       </p>
       <template v-else>
         <SidebarNavLeaf

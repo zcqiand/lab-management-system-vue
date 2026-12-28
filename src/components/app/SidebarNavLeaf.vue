@@ -25,6 +25,7 @@ import {
   Wrench,
 } from "lucide-vue-next";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 import type { MenuNode } from "@/composables/use-backend-menus";
 
 // key 与 react ICON_MAP 同为 PascalCase；saas 菜单 icon 是小写枚举（"file"），
@@ -91,8 +92,16 @@ const toPath = computed(() => (props.node.path === "" ? "/" : (props.node.path a
         v-if="!collapsed"
         type="button"
         class="flex min-w-0 flex-1 items-center gap-1.5 text-left transition-colors hover:text-white/80"
-        :title="isGroupCollapsed ? `展开「${node.name}」` : `收起「${node.name}」`"
-        :aria-label="isGroupCollapsed ? `展开「${node.name}」` : `收起「${node.name}」`"
+        :title="
+          isGroupCollapsed
+            ? t('sidebar.expandGroup', { name: node.name })
+            : t('sidebar.collapseGroup', { name: node.name })
+        "
+        :aria-label="
+          isGroupCollapsed
+            ? t('sidebar.expandGroup', { name: node.name })
+            : t('sidebar.collapseGroup', { name: node.name })
+        "
         :aria-expanded="!isGroupCollapsed"
         :data-testid="`sidebar-group-toggle-${node.code}`"
         @click="emit('toggle-group', node.code)"
@@ -120,7 +129,10 @@ const toPath = computed(() => (props.node.path === "" ? "/" : (props.node.path a
         </span>
       </button>
       <!-- icon-only 模式：只有图标，hover title 提示整组（连子项） -->
-      <span v-else :title="`${node.name} · ${node.children.length} 项`">
+      <span
+        v-else
+        :title="t('sidebar.groupTitle', { name: node.name, count: node.children.length })"
+      >
         <NavIcon :name="node.icon" />
       </span>
     </div>

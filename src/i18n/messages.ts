@@ -3,6 +3,10 @@
 // 2026-12-26 多语言镜像波（方案 A：只翻译 UI chrome，测试/演示数据保持中文）。
 // 默认 zh-CN，保持既有测试断言与选择器不变；键集合由 zh-CN 类型强制对齐，
 // 占位符集合由 tests/i18n/i18n.test.ts 钉住。
+// 2026-12-28 内页波 R-A：壳层/共享词条由 inner-messages.ts 合并展开（正典
+// lab-nextjs inner-*-messages.ts，镜像源 lab-react）。
+
+import { INNER_MESSAGES } from "./inner-messages";
 
 export const LOCALES = ["zh-CN", "zh-TW", "en", "ja", "de", "es"] as const;
 
@@ -40,6 +44,7 @@ const zhCN = {
   "login.status.exchangeFailed": "code 换 token 失败（{message}）",
   "login.status.ssoBroken": "检测到 SSO 重定向环（saas 端返回 /undefined 字面量），已停止自动跳转",
   "login.status.backendChanged": "检测到后端已切换（{backend}），正在对新后端重走 SSO…",
+  ...INNER_MESSAGES["zh-CN"],
 } as const;
 
 export type MessageKey = keyof typeof zhCN;
@@ -66,6 +71,7 @@ const zhTW: Record<MessageKey, string> = {
   "login.status.ssoBroken":
     "偵測到 SSO 重新導向迴圈（saas 端回傳 /undefined 字面量），已停止自動跳轉",
   "login.status.backendChanged": "偵測到後端已切換（{backend}），正在對新後端重走 SSO…",
+  ...INNER_MESSAGES["zh-TW"],
 };
 
 const en: Record<MessageKey, string> = {
@@ -95,6 +101,7 @@ const en: Record<MessageKey, string> = {
     "Detected an SSO redirect loop (SaaS returned the literal /undefined). Automatic redirect stopped.",
   "login.status.backendChanged":
     "Backend switch detected ({backend}). Restarting SSO with the new backend...",
+  ...INNER_MESSAGES.en,
 };
 
 const ja: Record<MessageKey, string> = {
@@ -124,6 +131,7 @@ const ja: Record<MessageKey, string> = {
     "SSO リダイレクトループを検出しました（SaaS がリテラル /undefined を返しました）。自動リダイレクトを停止しました。",
   "login.status.backendChanged":
     "バックエンドの切り替えを検出しました（{backend}）。新しいバックエンドで SSO をやり直しています...",
+  ...INNER_MESSAGES.ja,
 };
 
 const de: Record<MessageKey, string> = {
@@ -153,6 +161,7 @@ const de: Record<MessageKey, string> = {
     "SSO-Weiterleitungsschleife erkannt (SaaS hat das Literal /undefined zurückgegeben). Automatische Weiterleitung gestoppt.",
   "login.status.backendChanged":
     "Backend-Wechsel erkannt ({backend}). SSO wird mit dem neuen Backend neu gestartet...",
+  ...INNER_MESSAGES.de,
 };
 
 const es: Record<MessageKey, string> = {
@@ -182,6 +191,7 @@ const es: Record<MessageKey, string> = {
     "Se detectó un bucle de redirección SSO (SaaS devolvió el literal /undefined). Se detuvo la redirección automática.",
   "login.status.backendChanged":
     "Se detectó un cambio de backend ({backend}). Reiniciando SSO con el nuevo backend...",
+  ...INNER_MESSAGES.es,
 };
 
 export const MESSAGES: Record<Locale, Record<MessageKey, string>> = {

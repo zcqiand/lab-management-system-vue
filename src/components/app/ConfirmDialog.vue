@@ -32,6 +32,8 @@ import AlertDialogFooter from "@/components/ui/AlertDialogFooter.vue";
 import AlertDialogHeader from "@/components/ui/AlertDialogHeader.vue";
 import AlertDialogTitle from "@/components/ui/AlertDialogTitle.vue";
 import Button from "@/components/ui/Button.vue";
+import { computed } from "vue";
+import { t } from "@/i18n";
 
 interface Props {
   /** 是否打开 */
@@ -44,13 +46,13 @@ interface Props {
   onConfirm: () => void;
   /** 取消回调（点取消按钮、ESC 触发） */
   onCancel: () => void;
-  /** 确认按钮文本，默认"确认" */
+  /** 确认按钮文本，缺省走 t("common.confirm")（内页波 R-A 六语） */
   confirmText?: string;
-  /** 取消按钮文本，默认"取消" */
+  /** 取消按钮文本，缺省走 t("common.cancel") */
   cancelText?: string;
   /** 确认中 loading 状态（禁用按钮 + 文本变化） */
   loading?: boolean;
-  /** loading 时确认按钮文本，默认"处理中..." */
+  /** loading 时确认按钮文本，缺省走 t("common.processing") */
   loadingText?: string;
   /** 确认按钮危险样式（红色），默认 true */
   danger?: boolean;
@@ -61,13 +63,16 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   message: "",
-  confirmText: "确认",
-  cancelText: "取消",
   loading: false,
-  loadingText: "处理中...",
   danger: true,
   widthClass: "w-96",
 });
+
+// 默认按钮文案运行时回退到六语目录（不进 withDefaults：withDefaults 的默认值
+// 在 setup 时定格一次，模板里的 t() 才能随语言切换即时重译）。
+const confirmLabel = computed(() => props.confirmText ?? t("common.confirm"));
+const cancelLabel = computed(() => props.cancelText ?? t("common.cancel"));
+const loadingLabel = computed(() => props.loadingText ?? t("common.processing"));
 
 // reka 关闭 root 的唯一出口（ESC / 点取消键）。loading 时 ESC 已被
 // handleEscape 拦下，取消键也是 disabled，所以处理中不会被触发。
@@ -99,7 +104,7 @@ function handleEscape(e: KeyboardEvent): void {
       </div>
       <AlertDialogFooter class="justify-end gap-2 border-t border px-6 py-3">
         <AlertDialogCancel :disabled="loading" data-fn="confirm-dialog-cancel">
-          {{ cancelText }}
+          {{ cancelLabel }}
         </AlertDialogCancel>
         <Button
           variant="default"
@@ -110,7 +115,7 @@ function handleEscape(e: KeyboardEvent): void {
           "
           @click="onConfirm"
         >
-          {{ loading ? loadingText : confirmText }}
+          {{ loading ? loadingLabel : confirmLabel }}
         </Button>
       </AlertDialogFooter>
     </AlertDialogContent>

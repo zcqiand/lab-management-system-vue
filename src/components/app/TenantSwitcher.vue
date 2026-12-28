@@ -12,6 +12,7 @@ import DropdownMenuItem from "@/components/ui/DropdownMenuItem.vue";
 import DropdownMenuLabel from "@/components/ui/DropdownMenuLabel.vue";
 import DropdownMenuSeparator from "@/components/ui/DropdownMenuSeparator.vue";
 import { isErrorResponse, sessionTenantsList, switchTenant, useAuthStore } from "@/state/auth";
+import { t } from "@/i18n";
 
 const emit = defineEmits<{ switched: [] }>();
 const auth = useAuthStore();
@@ -51,16 +52,16 @@ async function onSwitch(tenantId: string): Promise<void> {
           class="gap-2"
           data-testid="tenant-switcher"
           data-fn="M00.F02.I01"
-          :title="current ? current.name : '选择租户'"
+          :title="current ? current.name : t('tenant.select')"
         >
           <Building2 class="size-4 text-slate-500" />
           <span class="max-w-40 truncate font-medium">{{
-            current ? current.name : "选择租户"
+            current ? current.name : t("tenant.select")
           }}</span>
           <ChevronsUpDown class="size-3.5 text-slate-400" />
         </Button>
       </template>
-      <DropdownMenuLabel>切换租户</DropdownMenuLabel>
+      <DropdownMenuLabel>{{ t("tenant.switch") }}</DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuItem
         v-for="t in tenants"

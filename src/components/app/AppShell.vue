@@ -16,6 +16,7 @@ import PageLoading from "@/components/app/PageLoading.vue";
 import Button from "@/components/ui/Button.vue";
 import { useAuthStore, logout as authLogout } from "@/state/auth";
 import { useRequireAuth } from "@/state/require-auth";
+import { t } from "@/i18n";
 import { APP_CODE, APP_NAME, useBackendMenus } from "@/composables/use-backend-menus";
 
 const auth = useAuthStore();
@@ -81,20 +82,20 @@ function reloadPage(): void {
       class="w-64 shrink-0 border-r bg-white flex items-center justify-center"
       data-testid="appshell-menu-loading"
     >
-      <span class="text-xs text-slate-500">菜单加载中…</span>
+      <span class="text-xs text-slate-500">{{ t("shell.menuLoading") }}</span>
     </aside>
     <aside
       v-else-if="menuLoadError"
       class="w-64 shrink-0 border-r bg-white flex flex-col items-center justify-center p-6 text-center"
       data-testid="appshell-menu-error"
     >
-      <h2 class="text-rose-700 mb-2 text-base font-semibold">菜单加载失败</h2>
+      <h2 class="text-rose-700 mb-2 text-base font-semibold">
+        {{ t("shell.menuLoadError.title") }}
+      </h2>
       <p class="text-slate-600 mb-4 break-all text-xs" data-testid="appshell-menu-error-msg">
         {{ menuLoadError.message }}
       </p>
-      <p class="text-xs text-slate-500">
-        后端 /api/auth/menus miss（503 MENUS_UNAVAILABLE）；demo 兜底已删除，请重登或联系管理员。
-      </p>
+      <p class="text-xs text-slate-500">{{ t("shell.menuLoadError.desc") }}</p>
     </aside>
     <!-- 1.C-4（2026-12-09 人裁）：后端切换器只放登录界面，内页 footerExtras 挂载已撤 -->
     <SidebarNav v-else :menus="backendMenus ?? []" :app-code="APP_CODE" :app-name="APP_NAME" />
@@ -119,7 +120,7 @@ function reloadPage(): void {
             @click="onLogout"
           >
             <LogOut class="mr-1 size-4" />
-            退出登录
+            {{ t("shell.logout") }}
           </Button>
         </div>
       </header>
