@@ -6,9 +6,11 @@ import { router } from "./router";
 import { installHttpClient } from "./api/http-client";
 import { hydrateAuth, refreshSessionForInterceptor } from "./state/auth";
 import { TOKEN_STORAGE_KEYS } from "./api/contracts";
+import { initLocale } from "./i18n";
 import "./index.css";
 
 async function bootstrap() {
+  initLocale();
   const app = createApp(App);
   const pinia = createPinia();
   app.use(pinia);

@@ -25,9 +25,12 @@ import {
   type BackendMode,
 } from "@/api/backend-config";
 import BackendSwitcher from "@/components/app/BackendSwitcher.vue";
+import LanguageSwitcher from "@/components/app/LanguageSwitcher.vue";
 import { env } from "@/lib/env";
 import { authSsoAuthorize, authSsoCallback } from "@/api/endpoints/auth/auth";
 import type { LoginResponse, OAuthGrantType, OAuthResponseType } from "@/api/endpoints/model";
+import { isLocale, setLocale, withLocaleParam } from "@/i18n";
+import { useI18n } from "@/i18n/use-i18n";
 
 // OAuth 2.0 client_id：契约必填参数，但真 client_id 由 lab 后端 env 权威持有
 // （springboot LAB_SAAS_CLIENT_ID；nextjs SAAS_OAUTH_CLIENT_ID），
@@ -70,8 +73,14 @@ function computeRedirectUri(from: string | null): string {
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
+const { t } = useI18n();
 
-const status = ref("检查登录态…");
+// 状态以 key + params 存储：切换语言时在途状态文案也随 t() 重译。
+interface LoginStatus {
+  key: string;
+  params?: Record<string, string | number>;
+}
+const status = ref<LoginStatus>({ key: "login.status.checking" });
 
 const from = computed(() => (typeof route.query.from === "string" ? route.query.from : null));
 
@@ -106,7 +115,7 @@ async function startSsoFlow(): Promise<void> {
     return;
   }
   if (!ssoEnabled) {
-    status.value = `当前 backend（${apiMode}）未启用 SSO，请检查 VITE_API_BASE_URL`;
+    status.value = { key: "login.status.ssoDisabled", params: { backend: apiMode } };
     return;
   }
   if (st.kind !== "anonymous" && st.kind !== "idle") return;
@@ -115,7 +124,7 @@ async function startSsoFlow(): Promise<void> {
     // 阶段 2 的 authorize 抽成局部函数（定义在分支前，回调分支的重走入口与
     // 流尾常规入口共用——1.C-5）：① 流尾无回调参数 ② backend 回传落地后重走。
     const runAuthorize = async (): Promise<void> => {
-      status.value = `未登录，正在跳 SaaS 多租户多应用身份平台（backend=${getApiMode()}）…`;
+      status.value = { key: "login.status.redirecting", params: { backend: getApiMode() } };
       const fromParam = from.value;
       const csrfState = generateOauthState();
       sessionStorage.setItem(SSO_STATE_STORAGE_KEY, csrfState);
@@ -129,13 +138,16 @@ async function startSsoFlow(): Promise<void> {
         const data = resp.data as { authorizeUrl?: string };
         const url = data?.authorizeUrl;
         if (url) {
-          window.location.href = url;
+          window.location.href = withLocaleParam(url);
         } else {
-          status.value = "authorizeUrl 缺失，请检查 msw / saas 配置";
+          status.value = { key: "login.status.authorizeUrlMissing" };
           sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
         }
       } catch (err) {
-        status.value = `SSO 跳转失败（${(err as Error).message ?? "unknown"}）`;
+        status.value = {
+          key: "login.status.authorizeFailed",
+          params: { message: (err as Error).message ?? "unknown" },
+        };
         sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
         // 失败后允许重新触发 (清掉 guard)
         ssoFlowStarted = false;
@@ -150,12 +162,20 @@ async function startSsoFlow(): Promise<void> {
       const expectedState =
         typeof window !== "undefined" ? sessionStorage.getItem(SSO_STATE_STORAGE_KEY) : null;
       if (!expectedState || expectedState !== stateParam) {
-        status.value = "state 校验失败（可能 session 过期或被攻击），请重新登录";
+        status.value = { key: "login.status.stateInvalid" };
         sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
         return;
       }
       // state 验证通过立即清掉（一次性）
       sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
+
+      // 跳板回传的语言选择（2026-12-26 六语镜像波）：saas 登录页切换器选择随
+      // OAuth 回跳以 ?locale=<code> 带回；state 校验通过后才落地（防伪造 URL
+      // 翻语言偏好）；无效值忽略。
+      const localeParam = typeof route.query.locale === "string" ? route.query.locale : null;
+      if (isLocale(localeParam)) {
+        setLocale(localeParam);
+      }
 
       // 跳板回传的后端选择（2026-12-13 人裁 1.C-5：回传 backend 参数接线）：
       // saas 登录页切换器选择随 OAuth 回跳以 ?backend= 带回。state 校验通过后才
@@ -176,6 +196,7 @@ async function startSsoFlow(): Promise<void> {
         delete restartQuery.code;
         delete restartQuery.state;
         delete restartQuery.backend;
+        delete restartQuery.locale;
         const restartSearch = new URLSearchParams(
           Object.entries(restartQuery).map(([k, v]) => [k, String(v)]),
         ).toString();
@@ -184,7 +205,10 @@ async function startSsoFlow(): Promise<void> {
           "",
           window.location.pathname + (restartSearch ? `?${restartSearch}` : ""),
         );
-        status.value = `检测到后端已切换（${backendParam}），正在对新后端重走 SSO…`;
+        status.value = {
+          key: "login.status.backendChanged",
+          params: { backend: backendParam },
+        };
         await runAuthorize();
         return;
       }
@@ -195,7 +219,7 @@ async function startSsoFlow(): Promise<void> {
         (route.query.from ? `?from=${encodeURIComponent(String(route.query.from))}` : "");
       window.history.replaceState(null, "", cleanUrl);
 
-      status.value = "拿到 saas code，正在换 token…";
+      status.value = { key: "login.status.exchangingToken" };
       try {
         const resp = await authSsoCallback({
           grant_type: "authorization_code" satisfies OAuthGrantType,
@@ -215,10 +239,13 @@ async function startSsoFlow(): Promise<void> {
           });
           void router.replace(sanitizeRedirect(from.value));
         } else {
-          status.value = "code 换 token 失败：响应无 token";
+          status.value = { key: "login.status.noToken" };
         }
       } catch (err) {
-        status.value = `code 换 token 失败（${(err as Error).message ?? "unknown"}）`;
+        status.value = {
+          key: "login.status.exchangeFailed",
+          params: { message: (err as Error).message ?? "unknown" },
+        };
       }
       return;
     }
@@ -251,15 +278,23 @@ watch(
     <div class="bg-background w-full max-w-sm rounded-lg border p-8 shadow-sm">
       <div class="mb-6 flex flex-col items-center gap-2">
         <FlaskConical class="text-primary size-8" />
-        <h1 class="text-xl font-semibold">建筑工程实验室管理系统</h1>
-        <p class="text-muted-foreground text-sm">SSO 登录（OAuth 2.0 授权码模式）</p>
+        <h1 class="text-center break-words text-xl font-semibold">{{ t("app.title") }}</h1>
+        <p class="text-muted-foreground text-center text-sm break-words">
+          {{ t("login.subtitle") }}
+        </p>
+        <div class="mt-1 w-full">
+          <LanguageSwitcher />
+        </div>
       </div>
-      <p class="text-muted-foreground mb-4 text-sm" data-testid="login-status">{{ status }}</p>
-      <p class="text-muted-foreground/70 text-xs">
-        流程：lab /login → saas /authorize → saas 登录 → 带 code 回 lab /login → lab 后端换 token
+      <p class="text-muted-foreground mb-4 text-sm break-words" data-testid="login-status">
+        {{ t(status.key, status.params) }}
       </p>
-      <p class="text-muted-foreground/70 text-xs">
-        demo 后端：{{ apiMode }} · SaaS 多租户多应用身份平台：{{ env.saasBaseUrl }}
+      <p class="text-muted-foreground/70 text-xs break-words">
+        {{ t("login.flowHint") }}
+      </p>
+      <p class="text-muted-foreground/70 text-xs break-words">
+        {{ t("login.demoBackend") }}{{ apiMode
+        }}{{ t("login.platformSuffix", { saasBaseUrl: env.saasBaseUrl }) }}
       </p>
       <!-- 1.B㉒（2026-12-09 人裁）：切换器只放登录界面（AppShell 内页挂载已撤） -->
       <div class="mt-4">

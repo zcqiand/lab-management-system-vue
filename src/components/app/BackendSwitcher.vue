@@ -23,6 +23,7 @@ import {
   type BackendMode,
 } from "@/api/backend-config";
 import { clearPersistedSession } from "@/state/auth";
+import { t } from "@/i18n";
 
 // 1.C-4：挂载面分两档——sidebar（侧栏深色底，历史默认）/ plain（登录页浅色卡片）
 withDefaults(defineProps<{ variant?: "sidebar" | "plain" }>(), { variant: "sidebar" });
@@ -54,14 +55,14 @@ function onPick(mode: BackendMode): void {
             : 'w-full justify-start gap-2 px-2 text-xs text-slate-700 hover:bg-slate-50'
         "
         data-testid="backend-switcher-trigger"
-        :title="`当前后端：${active.label} · ${active.baseUrl}`"
+        :title="t('backend.currentTitle', { label: active.label, baseUrl: active.baseUrl })"
       >
         <Server class="size-3.5 shrink-0" />
         <span class="truncate font-mono">{{ active.mode }}</span>
         <ChevronsUpDown class="ml-auto size-3 shrink-0 opacity-60" />
       </Button>
     </template>
-    <DropdownMenuLabel>后端（运行时切换）</DropdownMenuLabel>
+    <DropdownMenuLabel>{{ t("backend.switch") }}</DropdownMenuLabel>
     <DropdownMenuSeparator />
     <DropdownMenuItem
       v-for="b in backends"

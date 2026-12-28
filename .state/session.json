@@ -1,20 +1,23 @@
 {
   "schema": 1,
   "project": "lab-management-system-vue",
-  "updated_at": "2026-12-14",
-  "current_task": "REQ-2026-044 批② 树镜像 descope 落盘收口",
+  "updated_at": "2026-12-26",
+  "current_task": "六语登录镜像波（2026-12-26）：按用户需求在 saas+lab 案例仓增加英/日/简/繁/德/西六语，登录页选语言、持久化、SSO locale 收发，且保持界面不变形",
   "done": [
-    "REQ-2026-044 批② rules 承接面+摘面 L0-L5",
-    "批③ rules 直连首装(97fe120)",
-    "v0.3.59 部署红=orval ENOENT 实锤→Dockerfile 补 clone rules sibling(ad37615)",
-    "v0.3.60-20261214 复航 tag 已推，盯守中",
-    "批② 树镜像 descope 81 行落盘（byte-equal 验讫）"
+    "零依赖 i18n 内核 src/i18n/{messages,index,use-i18n}.ts（ref+computed 响应式；zh-CN 默认 + zh-TW/en/ja/de/es；lab.locale localStorage + lab_locale cookie 回退 + <html lang>；zh-CN 键集类型基 + 占位符替换与回退 + withLocaleParam）",
+    "LoginPage 文案全量 t() 化、状态改 key+params 即时重译、挂载 LanguageSwitcher；BackendSwitcher title/菜单标签本地化；main.ts 挂载前 initLocale()；标题/说明/状态/流程 break-words、切换器 min-w-0+truncate 防长德语/西语撑破布局",
+    "SSO locale 收发：callback 仅在 state 校验通过后落地 ?locale=（非法忽略；state 不匹配不落地），清 URL locale 参数；authorize 发起端 withLocaleParam 仅非默认语言追加 ?locale= 且保留原参数；重走 authorize 分支同批清 locale",
+    "TDD：tests/i18n/i18n.test.ts 10 例 + tests/features/auth/loginI18n.dom.test.ts 7 例 + tests/features/auth/loginLocaleParam.dom.test.ts 5 例；phase lock 合规（L4 红证 → 出红区 → 实现）；全量门 L0-L5 exit 0（2026-12-26）",
+    "CHANGELOG [Unreleased] 增记六语登录镜像波 + 兄弟仓同步清单（lab-nextjs 试点；lab-react/angular、saas-react/vue/angular 本轮同批回归）"
   ],
   "next": [
-    "v0.3.60 deploy 绿→prod 探活(Mozilla UA)",
-    "全绿后 REQ §6 补探活注记"
+    "剩余仓（移动栈等）同需求另批；提交/推送待人裁",
+    "跨仓共享 i18n SSOT 升格 shared 需人批（禁消费仓单方面修改 shared 契约）",
+    "Phase 2 参考数据 code→label 翻译（方案 A 后置；Phase 1 不改 DB/种子/契约，CT 无需同步）"
   ],
-  "open_questions": [],
-  "dont": "orval input sibling 扩面必须随 Dockerfile clone 链同批",
-  "last_gate_passed_at": "2026-12-14"
+  "open_questions": [
+    "六仓 i18n 内核为同构复制（各仓零依赖），是否升格为 shared 生成物需人裁"
+  ],
+  "dont": "orval input sibling 扩面必须随 Dockerfile clone 链同批；i18n 默认语言不追加 ?locale= 保持既有 URL 形状，?locale= 非法值忽略不 throw；Phase 1 只译 UI chrome，禁把测试/演示数据或后端契约字面量硬翻",
+  "last_gate_passed_at": "2026-12-26"
 }
