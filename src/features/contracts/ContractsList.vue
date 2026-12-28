@@ -49,6 +49,7 @@ import TableHeader from "@/components/ui/TableHeader.vue";
 import TableRow from "@/components/ui/TableRow.vue";
 import ConfirmDialog from "@/components/app/ConfirmDialog.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
+import { t } from "@/i18n";
 
 // 类型走 orval 生成物（src/api/endpoints/model）——SSOT 是 shared TypeSpec。
 type Mode = { kind: "idle" } | { kind: "create" } | { kind: "edit"; id: string };
@@ -197,10 +198,12 @@ async function submitForm(): Promise<void> {
   <PageLoading v-if="showPageLoading" />
   <div v-else>
     <!-- 2026-09-23 用户裁定：眉行分组名（资料管理）删除，页头只留标题 + 描述 -->
-    <PageHeader title="合同管理" description="委托合同登记与工程信息维护">
+    <PageHeader :title="t('contracts.title')" :description="t('contracts.subtitle')">
       <template #actions>
         <!-- @entry M02.F01.I02 新建合同按钮 -->
-        <Button data-fn="M02.F01.I02" @click="openCreate"> 新建合同 </Button>
+        <Button data-fn="M02.F01.I02" @click="openCreate">
+          {{ t("contracts.new") }}
+        </Button>
       </template>
     </PageHeader>
 
@@ -209,21 +212,21 @@ async function submitForm(): Promise<void> {
         <!-- 2026-09-23 用户裁定：状态筛选不需要撑满，钉 w-36（弹窗表单内的
              状态 Select 仍 w-full 走栅格，不受影响） -->
         <SelectTrigger class="w-36 border rounded h-9 px-2 text-sm bg-white">
-          <SelectValue placeholder="全部状态" />
+          <SelectValue :placeholder="t('contracts.filters.allStatuses')" />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="__all__">全部状态</SelectItem>
-          <SelectItem value="active">在用</SelectItem>
-          <SelectItem value="archived">已归档</SelectItem>
+          <SelectItem value="__all__">{{ t("contracts.filters.allStatuses") }}</SelectItem>
+          <SelectItem value="active">{{ t("contracts.filters.active") }}</SelectItem>
+          <SelectItem value="archived">{{ t("contracts.filters.archived") }}</SelectItem>
         </SelectContent>
       </Select>
       <Input
         v-model="keyword"
         class="max-w-sm"
-        placeholder="按合同编号 / 项目名称搜索"
+        :placeholder="t('contracts.filters.searchPlaceholder')"
         @keydown.enter="load"
       />
-      <Button variant="outline" @click="load"> 搜索 </Button>
+      <Button variant="outline" @click="load">{{ t("common.search") }}</Button>
     </div>
 
     <Dialog
@@ -237,35 +240,35 @@ async function submitForm(): Promise<void> {
       <DialogContent class="max-w-2xl gap-0 p-0">
         <DialogHeader class="px-6 py-4 border-b">
           <DialogTitle>
-            {{ mode.kind === "create" ? "新建合同" : `编辑合同 ${editing?.contractCode ?? ""}` }}
-          </DialogTitle>
-          <DialogDescription>
             {{
               mode.kind === "create"
-                ? "创建一条合同记录（带 * 字段必填）。"
-                : "修改合同字段后保存。"
+                ? t("contracts.createTitle")
+                : t("contracts.editTitleWithCode", { code: editing?.contractCode ?? "" })
             }}
+          </DialogTitle>
+          <DialogDescription>
+            {{ mode.kind === "create" ? t("contracts.createDesc") : t("contracts.editDesc") }}
           </DialogDescription>
         </DialogHeader>
         <div class="px-6 py-4 max-h-[60vh] overflow-y-auto">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div>
-              <Label>合同编号 *</Label>
+              <Label>{{ t("contracts.field.code") }}</Label>
               <Input v-model="form.contractCode" />
             </div>
             <!-- 2026-12-12 用户裁定：签订日期紧跟合同编号，检测专项（下拉）再跟其后 -->
             <div>
-              <Label>签订日期 (YYYY-MM-DD)</Label>
+              <Label>{{ t("contracts.field.entrustedDate") }}</Label>
               <Input v-model="form.entrustedDate" />
             </div>
             <div>
-              <Label>检测专项</Label>
+              <Label>{{ t("contracts.field.specialty") }}</Label>
               <Select v-model="form.inspectionSpecialtyCode">
                 <SelectTrigger class="border rounded h-9 px-2 text-sm bg-white w-full">
-                  <SelectValue placeholder="未选择" />
+                  <SelectValue :placeholder="t('contracts.field.notSelected')" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="__none__">未选择</SelectItem>
+                  <SelectItem value="__none__">{{ t("contracts.field.notSelected") }}</SelectItem>
                   <SelectItem v-for="s in specialtyOptions" :key="s.code" :value="s.code">
                     {{ s.code }} {{ s.name }}
                   </SelectItem>
@@ -273,66 +276,66 @@ async function submitForm(): Promise<void> {
               </Select>
             </div>
             <div>
-              <Label>委托单位 *</Label>
+              <Label>{{ t("contracts.field.clientUnit") }}</Label>
               <Input v-model="form.clientUnit" />
             </div>
             <div>
-              <Label>项目名称 *</Label>
+              <Label>{{ t("contracts.field.projectName") }}</Label>
               <Input v-model="form.projectName" />
             </div>
             <div>
-              <Label>项目地点</Label>
+              <Label>{{ t("contracts.field.projectLocation") }}</Label>
               <Input v-model="form.projectLocation" />
             </div>
             <div>
-              <Label>施工单位 *</Label>
+              <Label>{{ t("contracts.field.constructionUnit") }}</Label>
               <Input v-model="form.constructionUnit" />
             </div>
             <div>
-              <Label>建设单位</Label>
+              <Label>{{ t("contracts.field.buildingUnit") }}</Label>
               <Input v-model="form.buildingUnit" />
             </div>
             <div>
-              <Label>监理单位</Label>
+              <Label>{{ t("contracts.field.supervisorUnit") }}</Label>
               <Input v-model="form.supervisorUnit" />
             </div>
             <div>
-              <Label>送检人</Label>
+              <Label>{{ t("contracts.field.inspectionPerson") }}</Label>
               <Input v-model="form.inspectionPerson" />
             </div>
             <div>
-              <Label>送检人电话</Label>
+              <Label>{{ t("contracts.field.inspectionPhone") }}</Label>
               <Input v-model="form.inspectionPhone" />
             </div>
             <div>
-              <Label>见证单位 *</Label>
+              <Label>{{ t("contracts.field.witnessUnit") }}</Label>
               <Input v-model="form.witnessUnit" />
             </div>
             <div>
-              <Label>见证人 *</Label>
+              <Label>{{ t("contracts.field.witness") }}</Label>
               <Input v-model="form.witness" />
             </div>
             <div>
-              <Label>见证人电话</Label>
+              <Label>{{ t("contracts.field.witnessPhone") }}</Label>
               <Input v-model="form.witnessPhone" />
             </div>
             <div>
-              <Label>联系人</Label>
+              <Label>{{ t("contracts.field.contactPerson") }}</Label>
               <Input v-model="form.contactPerson" />
             </div>
             <div>
-              <Label>联系人电话</Label>
+              <Label>{{ t("contracts.field.contactPhone") }}</Label>
               <Input v-model="form.contactPhone" />
             </div>
             <div>
-              <Label>状态</Label>
+              <Label>{{ t("common.status") }}</Label>
               <Select v-model="form.status">
                 <SelectTrigger class="border rounded h-9 px-2 text-sm bg-white w-full">
                   <SelectValue placeholder="请选择状态" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="active">在用</SelectItem>
-                  <SelectItem value="archived">已归档</SelectItem>
+                  <SelectItem value="active">{{ t("contracts.status.active") }}</SelectItem>
+                  <SelectItem value="archived">{{ t("contracts.status.archived") }}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -341,7 +344,7 @@ async function submitForm(): Promise<void> {
         <DialogFooter class="px-6 py-3 justify-end border-t">
           <!-- @entry M02.F01.I02 表单内保存 -->
           <Button data-fn="M02.F01.I02" @click="submitForm">
-            {{ mode.kind === "create" ? "创建" : "保存" }}
+            {{ mode.kind === "create" ? t("common.create") : t("common.save") }}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -349,15 +352,18 @@ async function submitForm(): Promise<void> {
 
     <ConfirmDialog
       :open="deleteTarget !== null"
-      title="删除合同"
-      :message="deleteTarget ? `确认删除合同 ${deleteTarget.contractCode}？此操作不可撤销。` : ''"
+      :title="t('contracts.deleteTitle')"
+      :message="
+        deleteTarget ? t('contracts.deleteConfirm', { code: deleteTarget.contractCode }) : ''
+      "
       @confirm="
         async () => {
           if (!deleteTarget) return;
-          const t = deleteTarget;
+          // 局部名不用 t——模板作用域里 t 已被 i18n 翻译函数占用
+          const target = deleteTarget;
           deleteTarget = null;
           try {
-            await contractsDeleteContract(t.id);
+            await contractsDeleteContract(target.id);
             await load();
           } catch (e) {
             alertError((e as Error).message);
@@ -372,19 +378,21 @@ async function submitForm(): Promise<void> {
       <Table class="w-full text-sm">
         <TableHeader class="bg-muted text-xs uppercase text-muted-foreground">
           <TableRow>
-            <TableHead class="px-4 py-2 text-left">合同编号</TableHead>
-            <TableHead class="px-4 py-2 text-left">项目名称</TableHead>
-            <TableHead class="px-4 py-2 text-left">委托单位</TableHead>
-            <TableHead class="px-4 py-2 text-left">见证人</TableHead>
-            <TableHead class="px-4 py-2 text-left">状态</TableHead>
-            <TableHead class="px-4 py-2 text-left">签订日期</TableHead>
-            <TableHead class="px-4 py-2 text-right whitespace-nowrap">操作</TableHead>
+            <TableHead class="px-4 py-2 text-left">{{ t("contracts.col.code") }}</TableHead>
+            <TableHead class="px-4 py-2 text-left">{{ t("contracts.col.projectName") }}</TableHead>
+            <TableHead class="px-4 py-2 text-left">{{ t("contracts.col.clientUnit") }}</TableHead>
+            <TableHead class="px-4 py-2 text-left">{{ t("contracts.col.witness") }}</TableHead>
+            <TableHead class="px-4 py-2 text-left">{{ t("common.status") }}</TableHead>
+            <TableHead class="px-4 py-2 text-left">{{ t("contracts.col.signedDate") }}</TableHead>
+            <TableHead class="px-4 py-2 text-right whitespace-nowrap">
+              {{ t("common.actions") }}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           <TableRow v-if="items.length === 0 && !loading">
             <TableCell colspan="7" class="px-4 py-8 text-center text-muted-foreground">
-              （无数据）
+              {{ t("contracts.noData") }}
             </TableCell>
           </TableRow>
           <TableRow
@@ -399,21 +407,27 @@ async function submitForm(): Promise<void> {
             <TableCell class="px-4 py-2">{{ c.witness }}</TableCell>
             <TableCell class="px-4 py-2">
               <span :class="statusBadgeClass(c.status)">
-                {{ c.status === "active" ? "在用" : "已归档" }}
+                {{
+                  c.status === "active"
+                    ? t("contracts.status.active")
+                    : t("contracts.status.archived")
+                }}
               </span>
             </TableCell>
             <TableCell class="px-4 py-2 text-xs whitespace-nowrap text-muted-foreground">
               {{ c.entrustedDate ?? "—" }}
             </TableCell>
             <TableCell class="px-4 py-2 text-right whitespace-nowrap">
-              <Button size="sm" variant="outline" @click="openEdit(c)"> 编辑 </Button>
+              <Button size="sm" variant="outline" @click="openEdit(c)">
+                {{ t("common.edit") }}
+              </Button>
               <Button
                 variant="link"
                 class="ml-2 text-destructive hover:underline"
                 data-fn="M02.F01.I03"
                 @click="deleteTarget = c"
               >
-                删除
+                {{ t("common.delete") }}
               </Button>
             </TableCell>
           </TableRow>

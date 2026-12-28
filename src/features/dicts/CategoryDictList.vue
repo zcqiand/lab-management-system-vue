@@ -69,6 +69,15 @@ import SelectTrigger from "@/components/ui/SelectTrigger.vue";
 import SelectContent from "@/components/ui/SelectContent.vue";
 import SelectItem from "@/components/ui/SelectItem.vue";
 import SelectValue from "@/components/ui/SelectValue.vue";
+import { t } from "@/i18n";
+
+// endpoint → dict.entity.* 键（正典 react 同款映射；弹窗标题实体名来源）
+const ENTITY_KEY = {
+  "/models": "dict.entity.models",
+  "/specifications": "dict.entity.specifications",
+  "/grades": "dict.entity.grades",
+  "/brands": "dict.entity.brands",
+} as const;
 import ConfirmDialog from "@/components/app/ConfirmDialog.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
 import { unwrapListResponse } from "@/lib/responses";
@@ -229,7 +238,7 @@ async function fetchList(): Promise<void> {
     if (seq !== fetchSeq.value) return;
     const msg =
       (e as { response?: { data?: { message?: string } } })?.response?.data?.message ??
-      (e instanceof Error ? e.message : "加载失败");
+      (e instanceof Error ? e.message : t("common.loadFailed"));
     errorMsg.value = msg;
   } finally {
     if (seq === fetchSeq.value) loading.value = false;
@@ -329,7 +338,7 @@ const groups = computed(() => {
   if (unlinked.length > 0) {
     out.push({
       code: UNLINKED_GROUP,
-      name: "未分类",
+      name: t("dict.unlinked"),
       objects: unlinked,
       total: unlinked.reduce((s, o) => s + (counts.value[o.code] ?? 0), 0),
     });
@@ -399,7 +408,8 @@ async function handleSave(): Promise<void> {
     await fetchCounts();
   } catch (e) {
     const msg =
-      (e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? "保存失败";
+      (e as { response?: { data?: { message?: string } } })?.response?.data?.message ??
+      t("common.saveFailed");
     errorMsg.value = msg;
   } finally {
     saving.value = false;
@@ -416,7 +426,8 @@ async function handleDelete(): Promise<void> {
     await fetchCounts();
   } catch (e) {
     const msg =
-      (e as { response?: { data?: { message?: string } } })?.response?.data?.message ?? "删除失败";
+      (e as { response?: { data?: { message?: string } } })?.response?.data?.message ??
+      t("common.deleteFailed");
     errorMsg.value = msg;
   } finally {
     deleting.value = false;
@@ -424,7 +435,11 @@ async function handleDelete(): Promise<void> {
 }
 
 function dialogTitle(): string {
-  return `${editing.value ? "编辑" : "新建"}${props.title.replace(/(管理|维护)/, "")}`;
+  // entity 走 dict.entity.*（endpoint 映射，正典同款）——不剥 title 后缀：
+  // title 已六语化，en 下「Maintenance」剥不掉，剥法只对 zh 成立。
+  return t(editing.value ? "dict.dialog.edit" : "dict.dialog.create", {
+    entity: t(ENTITY_KEY[props.endpoint]),
+  });
 }
 </script>
 
@@ -440,7 +455,7 @@ function dialogTitle(): string {
           class="bg-info hover:bg-info/90 disabled:cursor-not-allowed"
           @click="openCreate"
         >
-          新建
+          {{ t("common.new") }}
         </Button>
       </template>
     </PageHeader>
@@ -459,14 +474,14 @@ function dialogTitle(): string {
         <div
           class="shrink-0 border-b bg-muted px-3 py-2 text-xs font-semibold text-muted-foreground"
         >
-          检测项目
+          {{ t("dict.objectsHeader") }}
         </div>
         <ul class="min-h-0 flex-1 overflow-y-auto">
           <li
             v-if="groups.length === 0"
             class="px-3 py-4 text-center text-sm text-muted-foreground"
           >
-            暂无检测项目
+            {{ t("dict.noObjects") }}
           </li>
           <li v-for="g in groups" :key="g.code">
             <button
@@ -520,7 +535,7 @@ function dialogTitle(): string {
             <template v-if="selectedObject">
               <span class="text-muted-foreground">▸</span> {{ selectedObject.name }}
             </template>
-            <template v-else>请选择左侧检测项目</template>
+            <template v-else>{{ t("dict.selectObject") }}</template>
           </span>
         </div>
 
@@ -528,13 +543,13 @@ function dialogTitle(): string {
           v-if="loading && list.length === 0"
           class="px-4 py-8 text-center text-sm text-muted-foreground"
         >
-          加载中...
+          {{ t("common.loadingDots") }}
         </div>
         <div
           v-else-if="!loading && list.length === 0"
           class="px-4 py-8 text-center text-sm text-muted-foreground"
         >
-          {{ selectedCode ? "暂无数据" : "请先选择左侧检测项目" }}
+          {{ selectedCode ? t("dict.noData") : t("dict.selectObjectFirst") }}
         </div>
 
         <ul v-else :data-testid="`${endpoint}-list`" class="flex-1 overflow-y-auto">
@@ -561,7 +576,7 @@ function dialogTitle(): string {
                 class="text-primary hover:underline"
                 @click="openEdit(item)"
               >
-                编辑
+                {{ t("common.edit") }}
               </Button>
               <Button
                 variant="link"
@@ -569,7 +584,7 @@ function dialogTitle(): string {
                 class="text-destructive hover:underline"
                 @click="deleteTarget = item"
               >
-                删除
+                {{ t("common.delete") }}
               </Button>
             </div>
           </li>
@@ -582,14 +597,16 @@ function dialogTitle(): string {
       :title="dialogTitle()"
       width-class="w-[768px]"
       :loading="saving"
-      confirm-text="保存"
+      :confirm-text="t('common.save')"
       :danger="false"
       :onConfirm="handleSave"
       :onCancel="() => (formOpen = false)"
     >
       <div class="space-y-3 text-left text-sm">
         <div>
-          <Label class="mb-1 block text-xs text-muted-foreground"> 检测项目 </Label>
+          <Label class="mb-1 block text-xs text-muted-foreground">
+            {{ t("dict.objectField") }}
+          </Label>
           <Select v-model="formObject" :disabled="!!editing">
             <SelectTrigger class="w-full rounded border px-2 py-1.5 disabled:bg-muted">
               <SelectValue placeholder="请选择检测项目" />
@@ -602,15 +619,17 @@ function dialogTitle(): string {
           </Select>
         </div>
         <div>
-          <Label class="mb-1 block text-xs text-muted-foreground">编码</Label>
+          <Label class="mb-1 block text-xs text-muted-foreground">{{ t("dict.code") }}</Label>
           <Input v-model="formCode" :disabled="!!editing" class="disabled:bg-muted" />
         </div>
         <div>
-          <Label class="mb-1 block text-xs text-muted-foreground">名称</Label>
+          <Label class="mb-1 block text-xs text-muted-foreground">{{ t("dict.name") }}</Label>
           <Input v-model="formName" />
         </div>
         <div>
-          <Label class="mb-1 block text-xs text-muted-foreground"> 备注 </Label>
+          <Label class="mb-1 block text-xs text-muted-foreground">
+            {{ t("dict.remark") }}
+          </Label>
           <!-- 2026-12-02 用户指令「备注改成多行，对话框宽一点」（正典 28fc8bb）
               ——溯源备注长，input 换 textarea 多行 + 弹窗 w-[768px] 加宽 -->
           <textarea
@@ -624,10 +643,9 @@ function dialogTitle(): string {
 
     <ConfirmDialog
       :open="deleteTarget !== null"
-      title="删除确认"
-      :message="`确定删除「${deleteTarget?.name ?? ''}」？`"
+      :title="t('dict.deleteTitle')"
+      :message="t('dict.deleteMessage', { name: deleteTarget?.name ?? '' })"
       :loading="deleting"
-      confirm-text="确认"
       :onConfirm="handleDelete"
       :onCancel="() => (deleteTarget = null)"
     />

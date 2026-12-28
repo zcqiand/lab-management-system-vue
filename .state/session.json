@@ -2,20 +2,23 @@
   "schema": 1,
   "project": "lab-management-system-vue",
   "updated_at": "2026-12-28",
-  "current_task": "六语内页波 R-A（壳层/共享）收官落账（门 L0-L5 exit 0，48 文件/479 测试）；R-B 起按 react 子波顺序推进",
+  "current_task": "六语内页波 R-B（dict/contracts）收官落账（全门 L0-L5 exit 0）；下一子波 R-C（flow/summary/report/task-report/dashboard）",
   "done": [
-    "六语登录镜像波收官（a8d5de1，16 文件，475 测试）",
-    "六语内页波 R-A 收官：inner-common/shell/messages 目录（正典 lab-nextjs，补键随 react 镜像源；shell.logout zh-CN 本仓化=退出登录，其余五语保持正典）+ messages.ts 六语 spread + 六组件接线（AppShell/SidebarNav/SidebarNavLeaf/TenantSwitcher/PageLoading/ConfirmDialog 运行时回退）+ tests/lib/innerI18nShell.dom.test.ts 4 例；真红取证（L4 appShellLogout 字面量伤）出绿收官",
-    "2026-12-28 R-A 落账：门 L0-L5 exit 0（48 文件/479 测试）"
+    "六语登录镜像波收官（a8d5de1，22 例）",
+    "R-A 收官（3361f1b：目录三件 + 六组件接线 + 4 例；shell.logout 本仓化=退出登录）",
+    "R-B 收官（2026-12-28：inner-dict/inner-contracts 两目录 + inner-messages 并域 + 4 page wrapper + CategoryDictList + ContractsList 接线 + tests/lib/innerI18nDictContracts.dom.test.ts 3 例；zh-CN 三处本仓化：contracts.subtitle / field.inspectionPerson/Phone=送检人族；CategoryDictList 弹窗 entity 走 endpoint→dict.entity.* 映射——不剥 title 后缀，en 下 Maintenance 剥不掉；ConfirmDialog 删除回调局部 const t 改名 target 避模板作用域遮蔽；测试定稿于出红之前零返工）",
+    "2026-12-28 R-B 全门 L0-L5 exit 0（隔离 45/45 绿）"
   ],
   "next": [
-    "lab-vue 内页波 R-B（dict/contracts 词条与接线；正典 lab-nextjs inner-dict/inner-contracts-messages.ts，react 子波顺序）",
-    "lab-angular 内页镜像（正典 lab-nextjs inner-*-messages.ts；react 5b40610 / vue R-A 已收官）",
+    "lab-vue 内页波 R-C（flow/summary/report/task-report/dashboard 词条与接线；正典 lab-nextjs inner-flow/summary/report-messages.ts，react 子波测试 innerI18nFlowSummary.dom.test.tsx）",
+    "lab-vue R-D1（receipts，react innerI18nReceipts.dom.test.tsx）",
+    "lab-angular 内页镜像（正典 lab-nextjs RA/B/C/D1 全目录；react/vue 已收官）",
     "提交/推送待人裁；跨仓共享 i18n SSOT 升格 shared 需人批；Phase 2 参考数据翻译挂账；mobile 栈内页镜像挂账"
   ],
+  "next0-first-step": "先读 react tests/lib/innerI18nFlowSummary.dom.test.tsx + src/i18n/inner-flow-messages.ts / inner-summary-messages.ts / inner-report-messages.ts 三目录；zh-CN 值=react 逐字，若 vue 既有字面量分叉先列 divergence 清单再复制；然后读 vue 对应组件，测试定稿→gate L4 真红→--to green→复制目录+接线→全门→CHANGELOG+session.json 落账",
   "open_questions": [
     "六仓 i18n 内核为同构复制（各仓零依赖），是否升格为 shared 生成物需人裁"
   ],
-  "dont": "测试写入必须全部完成于出红区之前（出绿后打磨断言=二次入红无证据→只能人批 --force，本批实付一次；同 tree-change 令牌纪律）；shell.logout zh-CN 本仓化=退出登录（vue 与 react/nextjs 既有字面量不同，目录复制时勿回退）；orval input sibling 扩面必须随 Dockerfile clone 链同批；i18n 默认语言不追加 ?locale=；Phase 1 只译 UI chrome，禁把测试/演示数据或后端契约字面量硬翻",
-  "last_gate_passed_at": "2026-12-28 (L0-L5 全绿, 479/479)"
+  "dont": "测试写入必须全部完成于出红区之前（R-A 实付二次入红无证据；R-B 测试定稿于出红之前零返工验证有效）；shell.logout=退出登录 / contracts.subtitle / field.inspectionPerson/Phone=送检人族 本仓化值勿回退到 react 正典；CategoryDictList 弹窗 entity=endpoint→dict.entity.* 映射（勿回退剥 title 后缀——en 下 Maintenance 剥不掉）；ConfirmDialog 删除回调局部名勿用 t（模板作用域 t=i18n 函数）；i18n 默认语言不追加 ?locale=；Phase 1 只译 UI chrome，禁把测试/演示数据/后端契约字面量硬翻",
+  "last_gate_passed_at": "2026-12-28（R-B 全门 L0-L5 exit 0）"
 }
