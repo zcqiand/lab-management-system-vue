@@ -10,24 +10,15 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { receiptsGetReceipt } from "@/api/endpoints/receipts/receipts";
-import type { FlowStatus, SampleReceipt } from "@/api/endpoints/model";
+import type { SampleReceipt } from "@/api/endpoints/model";
 import Button from "@/components/ui/Button.vue";
 import ReportPreviewModal from "@/features/data-entry/ReportPreviewModal.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
+import { t } from "@/i18n";
+import { flowStageLabel } from "@/lib/flow-labels";
 
 // 类型走 orval 生成物（src/api/endpoints/model）——SSOT 是 shared TypeSpec。
-type FlowStage = FlowStatus;
-
-const FLOW_STAGE_LABELS: Record<FlowStage, string> = {
-  receiving: "接样中",
-  task_assignment: "分配中",
-  data_entry: "录入中",
-  review: "审核中",
-  approval: "批准中",
-  issuance: "发放中",
-  archived: "归档中",
-  completed: "已归档",
-};
+// 流程阶段显示名走 src/lib/flow-labels.ts 六语目录（R-D1；本地 zh 字面 map 退役）
 
 const route = useRoute();
 const router = useRouter();
@@ -51,7 +42,7 @@ async function fetchReceipt(): Promise<void> {
     const res = await receiptsGetReceipt(id.value);
     receipt.value = res.data;
   } catch (e) {
-    error.value = e instanceof Error ? e.message : "加载失败";
+    error.value = e instanceof Error ? e.message : t("receiptDetail.loadFailed");
   } finally {
     loading.value = false;
   }
@@ -81,7 +72,7 @@ function alertError(msg: string): void {
       <div class="bg-white rounded shadow p-4">
         <div class="flex items-center justify-between mb-3">
           <h3 class="text-base font-semibold text-foreground">
-            接样单详情 — {{ receipt.commissionCode }}
+            {{ t("receiptDetail.pageTitle", { code: receipt.commissionCode }) }}
           </h3>
           <div class="flex items-center gap-2">
             <Button
@@ -91,7 +82,7 @@ function alertError(msg: string): void {
               class="text-primary"
               @click="previewOpen = true"
             >
-              报告预览
+              {{ t("receiptDetail.preview") }}
             </Button>
             <Button
               variant="outline"
@@ -99,74 +90,109 @@ function alertError(msg: string): void {
               class="text-muted-foreground"
               @click="router.back()"
             >
-              返回
+              {{ t("receiptDetail.back") }}
             </Button>
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-4 gap-x-4 gap-y-2 text-sm">
           <div>
-            <span class="text-muted-foreground">委托书编号：</span>{{ receipt.commissionCode }}
+            <span class="text-muted-foreground">{{ t("receiptDetail.commissionCode") }}</span
+            >{{ receipt.commissionCode }}
           </div>
           <div>
-            <span class="text-muted-foreground">委托日期：</span>{{ receipt.commissionDate }}
+            <span class="text-muted-foreground">{{ t("receiptDetail.commissionDate") }}</span
+            >{{ receipt.commissionDate }}
           </div>
           <div>
-            <span class="text-muted-foreground">工程名称：</span>{{ receipt.projectName ?? "—" }}
+            <span class="text-muted-foreground">{{ t("receiptDetail.projectName") }}</span
+            >{{ receipt.projectName ?? "—" }}
           </div>
           <div>
-            <span class="text-muted-foreground">委托单位：</span>{{ receipt.clientUnit ?? "—" }}
+            <span class="text-muted-foreground">{{ t("receiptDetail.clientUnit") }}</span
+            >{{ receipt.clientUnit ?? "—" }}
           </div>
           <div>
-            <span class="text-muted-foreground">建设单位：</span>{{ receipt.buildingUnit ?? "—" }}
+            <span class="text-muted-foreground">{{ t("receiptDetail.buildingUnit") }}</span
+            >{{ receipt.buildingUnit ?? "—" }}
           </div>
           <div>
-            <span class="text-muted-foreground">监理单位：</span>{{ receipt.supervisorUnit ?? "—" }}
+            <span class="text-muted-foreground">{{ t("receiptDetail.supervisorUnit") }}</span
+            >{{ receipt.supervisorUnit ?? "—" }}
           </div>
           <div>
-            <span class="text-muted-foreground">施工单位：</span
+            <span class="text-muted-foreground">{{ t("receiptDetail.constructionUnit") }}</span
             >{{ receipt.constructionUnit ?? "—" }}
           </div>
           <div>
-            <span class="text-muted-foreground">见证单位：</span>{{ receipt.witnessUnit ?? "—" }}
-          </div>
-          <div><span class="text-muted-foreground">见证人：</span>{{ receipt.witness ?? "—" }}</div>
-          <div>
-            <span class="text-muted-foreground">送检人：</span>{{ receipt.inspector ?? "—" }}
+            <span class="text-muted-foreground">{{ t("receiptDetail.witnessUnit") }}</span
+            >{{ receipt.witnessUnit ?? "—" }}
           </div>
           <div>
-            <span class="text-muted-foreground">取样地点：</span
+            <span class="text-muted-foreground">{{ t("receiptDetail.witness") }}</span
+            >{{ receipt.witness ?? "—" }}
+          </div>
+          <div>
+            <span class="text-muted-foreground">{{ t("receiptDetail.inspector") }}</span
+            >{{ receipt.inspector ?? "—" }}
+          </div>
+          <div>
+            <span class="text-muted-foreground">{{ t("receiptDetail.samplingLocation") }}</span
             >{{ receipt.samplingLocation ?? "—" }}
           </div>
-          <div><span class="text-muted-foreground">接样人：</span>{{ receipt.receivedBy }}</div>
-          <div><span class="text-muted-foreground">报告类别：</span>{{ receipt.categoryCode }}</div>
-          <div><span class="text-muted-foreground">检测类别：</span>{{ receipt.testCategory }}</div>
-          <div><span class="text-muted-foreground">样品来源：</span>{{ receipt.sampleSource }}</div>
-          <div><span class="text-muted-foreground">合同 ID：</span>{{ receipt.contractId }}</div>
           <div>
-            <span class="text-muted-foreground">流程状态：</span>
-            {{ FLOW_STAGE_LABELS[receipt.flowStatus] ?? receipt.flowStatus }}
+            <span class="text-muted-foreground">{{ t("receiptDetail.receivedBy") }}</span
+            >{{ receipt.receivedBy }}
           </div>
           <div>
-            <span class="text-muted-foreground">检测结果：</span>
-            {{ receipt.result === "pass" ? "合格" : receipt.result === "fail" ? "不合格" : "—" }}
+            <span class="text-muted-foreground">{{ t("receiptDetail.reportCategory") }}</span
+            >{{ receipt.categoryCode }}
+          </div>
+          <div>
+            <span class="text-muted-foreground">{{ t("receiptDetail.testCategory") }}</span
+            >{{ receipt.testCategory }}
+          </div>
+          <div>
+            <span class="text-muted-foreground">{{ t("receiptDetail.sampleSource") }}</span
+            >{{ receipt.sampleSource }}
+          </div>
+          <div>
+            <span class="text-muted-foreground">{{ t("receiptDetail.contractId") }}</span
+            >{{ receipt.contractId }}
+          </div>
+          <div>
+            <span class="text-muted-foreground">{{ t("receiptDetail.flowStatus") }}</span>
+            {{ flowStageLabel(receipt.flowStatus) }}
+          </div>
+          <div>
+            <span class="text-muted-foreground">{{ t("receiptDetail.result") }}</span>
+            {{
+              receipt.result === "pass"
+                ? t("flow.result.pass")
+                : receipt.result === "fail"
+                  ? t("flow.result.fail")
+                  : "—"
+            }}
           </div>
           <div v-if="receipt.assigneeName">
-            <span class="text-muted-foreground">检测负责人：</span>{{ receipt.assigneeName }}
+            <span class="text-muted-foreground">{{ t("receiptDetail.assignee") }}</span
+            >{{ receipt.assigneeName }}
           </div>
           <div v-if="receipt.plannedTestDate">
-            <span class="text-muted-foreground">计划检测日期：</span>{{ receipt.plannedTestDate }}
+            <span class="text-muted-foreground">{{ t("receiptDetail.plannedTestDate") }}</span
+            >{{ receipt.plannedTestDate }}
           </div>
           <div v-if="receipt.reportCode">
-            <span class="text-muted-foreground">报告编号：</span>{{ receipt.reportCode }}
+            <span class="text-muted-foreground">{{ t("receiptDetail.reportCode") }}</span
+            >{{ receipt.reportCode }}
           </div>
         </div>
       </div>
 
       <!-- @entry M03.F09.I02 流程历史时间线（按 at 倒序） -->
       <div data-fn="M03.F09.I02" class="bg-white rounded shadow p-4">
-        <h3 class="text-base font-semibold mb-3">流程历史</h3>
+        <h3 class="text-base font-semibold mb-3">{{ t("receiptDetail.flowHistory") }}</h3>
         <div v-if="history.length === 0" class="py-4 text-center text-sm text-muted-foreground">
-          （暂无流程操作记录）
+          {{ t("receiptDetail.flowHistoryEmpty") }}
         </div>
         <ol v-else class="space-y-2">
           <li
@@ -176,13 +202,23 @@ function alertError(msg: string): void {
           >
             <span class="text-xs text-muted-foreground">{{ h.at }}</span>
             <span class="font-medium">
-              {{ h.action === "submit" ? "提交" : h.action === "return" ? "退回" : "撤回" }}
+              {{
+                h.action === "submit"
+                  ? t("flow.action.submit")
+                  : h.action === "return"
+                    ? t("flow.action.return")
+                    : t("flow.action.withdraw")
+              }}
             </span>
             <span class="text-sm text-muted-foreground">
-              {{ FLOW_STAGE_LABELS[h.from] }} → {{ FLOW_STAGE_LABELS[h.to] }}
+              {{ flowStageLabel(h.from) }} → {{ flowStageLabel(h.to) }}
             </span>
-            <span class="text-xs text-muted-foreground">操作人：{{ h.operator }}</span>
-            <span v-if="h.reason" class="text-xs text-muted-foreground">备注：{{ h.reason }}</span>
+            <span class="text-xs text-muted-foreground"
+              >{{ t("receiptDetail.operator") }}{{ h.operator }}</span
+            >
+            <span v-if="h.reason" class="text-xs text-muted-foreground"
+              >{{ t("receiptDetail.reason") }}{{ h.reason }}</span
+            >
           </li>
         </ol>
       </div>

@@ -23,9 +23,11 @@ function readSrc(rel: string): string {
 const src = () => readSrc("src/features/receipts/ReceiptsList.vue");
 
 describe("ReceiptsList 页面锚位（2026-12-05 REQ-2026-043 重排）", () => {
+  // 2026-12-28 R-D1 i18n 波：按钮文案移入六语目录（t("receipts.new") 等），
+  // 正则代理从 zh 字面量改为目录键调用——锁的语义不变（锚位旁边是对应按钮）。
   fnTest(["M03.F01.I03"], "toolbar 新建接样挂 I03（创建接口），旧 I02 假锚退役", () => {
     const s = src();
-    expect(s).toMatch(/data-fn="M03\.F01\.I03"[\s\S]{0,300}新建接样/);
+    expect(s).toMatch(/data-fn="M03\.F01\.I03"[\s\S]{0,300}receipts\.new/);
     expect(s).not.toMatch(/data-fn="M03\.F01\.I02"/);
   });
 
@@ -34,8 +36,8 @@ describe("ReceiptsList 页面锚位（2026-12-05 REQ-2026-043 重排）", () => 
     "行操作 编辑挂 I04（更新接口）/ 删除挂 I05（删除接口）",
     () => {
       const s = src();
-      expect(s).toMatch(/data-fn="M03\.F01\.I04"[\s\S]{0,300}编辑/);
-      expect(s).toMatch(/data-fn="M03\.F01\.I05"[\s\S]{0,300}删除/);
+      expect(s).toMatch(/data-fn="M03\.F01\.I04"[\s\S]{0,300}common\.edit/);
+      expect(s).toMatch(/data-fn="M03\.F01\.I05"[\s\S]{0,300}common\.delete/);
     },
   );
 

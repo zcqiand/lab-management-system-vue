@@ -55,20 +55,11 @@ import TableHeader from "@/components/ui/TableHeader.vue";
 import TableRow from "@/components/ui/TableRow.vue";
 import ConfirmDialog from "@/components/app/ConfirmDialog.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
+import { t } from "@/i18n";
+import { flowStageLabel } from "@/lib/flow-labels";
 
 // 类型走 orval 生成物（src/api/endpoints/model）——SSOT 是 shared TypeSpec。
-type FlowStage = SampleReceipt["flowStatus"];
-
-const FLOW_STAGE_LABELS: Record<FlowStage, string> = {
-  receiving: "接样中",
-  task_assignment: "分配中",
-  data_entry: "录入中",
-  review: "审核中",
-  approval: "批准中",
-  issuance: "发放中",
-  archived: "归档中",
-  completed: "已归档",
-};
+// 流程阶段显示名走 src/lib/flow-labels.ts 六语目录（R-D1；本地 zh 字面 map 退役）
 
 type Mode = { kind: "idle" } | { kind: "create" } | { kind: "edit"; id: string };
 type FlowFilter = "__all__" | "receiving" | "submitted";
@@ -231,11 +222,12 @@ async function handleSubmitReceipt(id: string): Promise<void> {
 }
 
 async function handleDeleteConfirm(): Promise<void> {
-  const t = deleteTarget.value;
-  if (!t) return;
+  // 局部名不用 t——script 作用域里 t 已被 i18n 翻译函数占用
+  const target = deleteTarget.value;
+  if (!target) return;
   deleteTarget.value = null;
   try {
-    await receiptsDeleteReceipt(t.id);
+    await receiptsDeleteReceipt(target.id);
     await load();
   } catch (e) {
     alertError((e as Error).message);
@@ -253,7 +245,7 @@ function alertError(msg: string): void {
   <PageLoading v-if="showPageLoading" />
   <div v-else>
     <!-- @entry M03.F01.I01 接样管理列表页 -->
-    <PageHeader title="接样管理" description="接样单登记、提交与流程推进">
+    <PageHeader :title="t('receipts.title')" description="接样单登记、提交与流程推进">
       <template #actions>
         <!-- @entry M03.F01.I03 新建接样按钮（创建接口，REQ-2026-043 重排） -->
         <Button
@@ -262,7 +254,7 @@ function alertError(msg: string): void {
           data-fn="M03.F01.I03"
           @click="openCreate"
         >
-          新建接样
+          {{ t("receipts.new") }}
         </Button>
       </template>
     </PageHeader>
@@ -275,8 +267,8 @@ function alertError(msg: string): void {
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="__all__">全部状态</SelectItem>
-          <SelectItem value="receiving">接样中</SelectItem>
-          <SelectItem value="submitted">已提交</SelectItem>
+          <SelectItem value="receiving">{{ t("flow.stage.receiving") }}</SelectItem>
+          <SelectItem value="submitted">{{ t("receipts.submitted") }}</SelectItem>
         </SelectContent>
       </Select>
       <Input
@@ -285,7 +277,7 @@ function alertError(msg: string): void {
         class="max-w-sm"
         @keyup.enter="load()"
       />
-      <Button variant="outline" size="sm" @click="load()">搜索</Button>
+      <Button variant="outline" size="sm" @click="load()">{{ t("common.search") }}</Button>
     </div>
 
     <!-- 2026-09-23 用户裁定：「接样列表（N）」标题条删除，表格直接落白卡 -->
@@ -293,13 +285,13 @@ function alertError(msg: string): void {
       <Table class="w-full text-sm">
         <TableHeader class="bg-muted text-xs uppercase text-muted-foreground">
           <TableRow>
-            <TableHead class="px-4 py-2 text-left">委托书编号</TableHead>
+            <TableHead class="px-4 py-2 text-left">{{ t("flow.col.commissionCode") }}</TableHead>
             <TableHead class="px-4 py-2 text-left">工程名称</TableHead>
             <TableHead class="px-4 py-2 text-left">委托单位</TableHead>
-            <TableHead class="px-4 py-2 text-left">检测类别</TableHead>
+            <TableHead class="px-4 py-2 text-left">{{ t("flow.col.testCategory") }}</TableHead>
             <TableHead class="px-4 py-2 text-left">流程状态</TableHead>
             <TableHead class="px-4 py-2 text-left">创建时间</TableHead>
-            <TableHead class="px-4 py-2 text-right">操作</TableHead>
+            <TableHead class="px-4 py-2 text-right">{{ t("common.actions") }}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -332,7 +324,7 @@ function alertError(msg: string): void {
                     r.flowStatus !== 'receiving' && r.flowStatus !== 'completed',
                 }"
               >
-                {{ FLOW_STAGE_LABELS[r.flowStatus] ?? r.flowStatus }}
+                {{ flowStageLabel(r.flowStatus) }}
               </span>
             </TableCell>
             <TableCell class="px-4 py-2 text-xs whitespace-nowrap text-muted-foreground">
@@ -347,10 +339,10 @@ function alertError(msg: string): void {
                 :disabled="submitting === r.id"
                 @click="handleSubmitReceipt(r.id)"
               >
-                提交
+                {{ t("common.submit") }}
               </Button>
               <Button size="sm" variant="outline" data-fn="M03.F01.I04" @click="openEdit(r)">
-                编辑
+                {{ t("common.edit") }}
               </Button>
               <Button
                 v-if="r.flowStatus === 'receiving'"
@@ -359,7 +351,7 @@ function alertError(msg: string): void {
                 data-fn="M03.F01.I05"
                 @click="deleteTarget = r"
               >
-                删除
+                {{ t("common.delete") }}
               </Button>
             </TableCell>
           </TableRow>
@@ -378,7 +370,7 @@ function alertError(msg: string): void {
     >
       <DialogContent class="sm:max-w-xl gap-0 p-6">
         <DialogHeader class="gap-1.5 mb-3">
-          <DialogTitle>新建接样</DialogTitle>
+          <DialogTitle>{{ t("receipts.new") }}</DialogTitle>
           <DialogDescription>录入委托书基础信息（带 * 字段必填）。</DialogDescription>
         </DialogHeader>
         <div class="grid grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto">
@@ -569,11 +561,9 @@ function alertError(msg: string): void {
 
     <ConfirmDialog
       :open="deleteTarget !== null"
-      title="删除接样"
+      :title="t('receipts.deleteTitle')"
       :message="
-        deleteTarget
-          ? `确认删除接样单 ${deleteTarget.commissionCode}？其下样品与检测记录将一并删除。`
-          : ''
+        deleteTarget ? t('receipts.deleteConfirm', { code: deleteTarget.commissionCode }) : ''
       "
       @confirm="handleDeleteConfirm()"
       @cancel="deleteTarget = null"

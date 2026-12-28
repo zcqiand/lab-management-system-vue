@@ -35,6 +35,8 @@ import TableHead from "@/components/ui/TableHead.vue";
 import TableHeader from "@/components/ui/TableHeader.vue";
 import TableRow from "@/components/ui/TableRow.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
+import { t } from "@/i18n";
+import { flowStageLabel } from "@/lib/flow-labels";
 
 // 类型走 orval 生成物（src/api/endpoints/model）——SSOT 是 shared TypeSpec。
 type FlowStage = SampleReceipt["flowStatus"];
@@ -49,16 +51,7 @@ const STAGE_ACT: Record<PhaseStage, typeof receiptsActFlowReview> = {
   archived: receiptsActFlowArchived,
 };
 
-const FLOW_STAGE_LABELS: Record<FlowStage, string> = {
-  receiving: "接样中",
-  task_assignment: "分配中",
-  data_entry: "录入中",
-  review: "审核中",
-  approval: "批准中",
-  issuance: "发放中",
-  archived: "归档中",
-  completed: "已归档",
-};
+// 流程阶段显示名走 src/lib/flow-labels.ts 六语目录（R-C；本地 zh 字面 map 退役）
 
 const PREV_STAGE: Record<PhaseStage, FlowStage> = {
   review: "data_entry",
@@ -153,18 +146,19 @@ async function batchSubmit(): Promise<void> {
   }
 }
 
-function openReturn(t: SampleReceipt): void {
-  returnTarget.value = t;
+// 局部名不用 t——script 作用域里 t 已被 i18n 翻译函数占用
+function openReturn(target: SampleReceipt): void {
+  returnTarget.value = target;
   returnReason.value = "";
 }
 
 async function handleReturn(): Promise<void> {
-  const t = returnTarget.value;
-  if (!t) return;
+  const r = returnTarget.value;
+  if (!r) return;
   submitting.value = true;
   try {
     await STAGE_ACT[props.stage]({
-      ids: [t.id],
+      ids: [r.id],
       action: "return",
       operator: currentOperator(),
       reason: returnReason.value.trim() || undefined,
@@ -197,7 +191,7 @@ function alertError(msg: string): void {
         class="max-w-sm"
         @keyup.enter="load()"
       />
-      <Button variant="outline" @click="load()">搜索</Button>
+      <Button variant="outline" @click="load()">{{ t("common.search") }}</Button>
       <div class="ml-auto flex gap-2">
         <Button
           variant="outline"
@@ -218,15 +212,17 @@ function alertError(msg: string): void {
             <TableHead class="px-4 py-2 text-left">
               <Checkbox
                 :model-value="allSelected()"
-                aria-label="全选"
+                :aria-label="t('common.selectAll')"
                 @update:model-value="toggleAll()"
               />
             </TableHead>
-            <TableHead class="px-4 py-2 text-left">委托书编号</TableHead>
+            <TableHead class="px-4 py-2 text-left">{{ t("flow.col.commissionCode") }}</TableHead>
             <TableHead class="px-4 py-2 text-left">工程名称</TableHead>
-            <TableHead class="px-4 py-2 text-left">检测结果</TableHead>
+            <TableHead class="px-4 py-2 text-left">{{ t("flow.col.result") }}</TableHead>
             <TableHead class="px-4 py-2 text-left">流程状态</TableHead>
-            <TableHead class="px-4 py-2 text-right whitespace-nowrap">操作</TableHead>
+            <TableHead class="px-4 py-2 text-right whitespace-nowrap">
+              {{ t("common.actions") }}
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -255,10 +251,16 @@ function alertError(msg: string): void {
             </TableCell>
             <TableCell class="px-4 py-2">{{ r.projectName ?? "—" }}</TableCell>
             <TableCell class="px-4 py-2">
-              {{ r.result === "pass" ? "合格" : r.result === "fail" ? "不合格" : "—" }}
+              {{
+                r.result === "pass"
+                  ? t("flow.result.pass")
+                  : r.result === "fail"
+                    ? t("flow.result.fail")
+                    : "—"
+              }}
             </TableCell>
             <TableCell class="px-4 py-2 text-xs">
-              {{ FLOW_STAGE_LABELS[r.flowStatus] ?? r.flowStatus }}
+              {{ flowStageLabel(r.flowStatus) }}
             </TableCell>
             <TableCell class="px-4 py-2 text-right whitespace-nowrap">
               <Button
@@ -266,7 +268,7 @@ function alertError(msg: string): void {
                 class="text-destructive hover:underline text-xs"
                 @click="openReturn(r)"
               >
-                退回
+                {{ t("flow.action.return") }}
               </Button>
             </TableCell>
           </TableRow>
@@ -286,7 +288,7 @@ function alertError(msg: string): void {
         <DialogHeader class="mb-3">
           <DialogTitle>退回 — {{ returnTarget?.commissionCode ?? "" }}</DialogTitle>
           <DialogDescription>
-            退回后该接样单回到上一环节（{{ FLOW_STAGE_LABELS[PREV_STAGE[stage]] }}）。
+            退回后该接样单回到上一环节（{{ flowStageLabel(PREV_STAGE[stage]) }}）。
           </DialogDescription>
         </DialogHeader>
         <Label class="text-xs block mb-2"
@@ -294,7 +296,7 @@ function alertError(msg: string): void {
           <Input v-model="returnReason" placeholder="如：数据待补正" class="mt-1" />
         </Label>
         <DialogFooter class="mt-4 justify-end gap-2">
-          <Button variant="outline" @click="returnTarget = null">取消</Button>
+          <Button variant="outline" @click="returnTarget = null">{{ t("common.cancel") }}</Button>
           <Button
             variant="default"
             class="bg-destructive hover:bg-destructive/90"

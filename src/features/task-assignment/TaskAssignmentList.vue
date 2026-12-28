@@ -27,20 +27,11 @@ import TableHead from "@/components/ui/TableHead.vue";
 import TableHeader from "@/components/ui/TableHeader.vue";
 import TableRow from "@/components/ui/TableRow.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
+import { t } from "@/i18n";
+import { flowStageLabel } from "@/lib/flow-labels";
 
 // 类型走 orval 生成物（src/api/endpoints/model）——SSOT 是 shared TypeSpec。
-type FlowStage = SampleReceipt["flowStatus"];
-
-const FLOW_STAGE_LABELS: Record<FlowStage, string> = {
-  receiving: "接样中",
-  task_assignment: "分配中",
-  data_entry: "录入中",
-  review: "审核中",
-  approval: "批准中",
-  issuance: "发放中",
-  archived: "归档中",
-  completed: "已归档",
-};
+// 流程阶段显示名走 src/lib/flow-labels.ts 六语目录（R-C；本地 zh 字面 map 退役）
 
 const items = ref<SampleReceipt[]>([]);
 const keyword = ref("");
@@ -79,11 +70,12 @@ function openAssign(r: SampleReceipt): void {
 }
 
 async function handleSave(): Promise<void> {
-  const t = assignTarget.value;
-  if (!t) return;
+  // 局部名不用 t——script 作用域里 t 已被 i18n 翻译函数占用
+  const target = assignTarget.value;
+  if (!target) return;
   saving.value = true;
   try {
-    await receiptsAssignTask(t.id, {
+    await receiptsAssignTask(target.id, {
       assigneeName: assigneeName.value.trim(),
       assigneeId: assigneeName.value.trim() ? `u-${assigneeName.value.trim()}` : undefined,
       plannedTestDate: plannedTestDate.value,
@@ -116,7 +108,7 @@ async function handleCancelAssign(r: SampleReceipt): Promise<void> {
   <PageLoading v-if="showPageLoading" />
   <div v-else>
     <!-- @entry M03.F02.I01 任务分配队列页 -->
-    <PageHeader title="任务分配" description="为接样单指定检测人员与计划日期" />
+    <PageHeader :title="t('task.title')" description="为接样单指定检测人员与计划日期" />
 
     <div class="mb-4 flex gap-2">
       <Input
@@ -125,7 +117,7 @@ async function handleCancelAssign(r: SampleReceipt): Promise<void> {
         class="max-w-sm"
         @keyup.enter="load()"
       />
-      <Button variant="outline" @click="load()">搜索</Button>
+      <Button variant="outline" @click="load()">{{ t("common.search") }}</Button>
     </div>
 
     <!-- 2026-09-23 用户裁定：「待安排接样单（N）」标题条删除，表格直接落白卡 -->
@@ -156,15 +148,15 @@ async function handleCancelAssign(r: SampleReceipt): Promise<void> {
             <TableCell class="px-4 py-2">{{ r.projectName ?? "—" }}</TableCell>
             <TableCell class="px-4 py-2">
               <span v-if="r.assigneeName">{{ r.assigneeName }}</span>
-              <span v-else class="text-muted-foreground">待安排</span>
+              <span v-else class="text-muted-foreground">{{ t("task.unassigned") }}</span>
             </TableCell>
             <TableCell class="px-4 py-2">{{ r.plannedTestDate ?? "—" }}</TableCell>
             <TableCell class="px-4 py-2 text-xs">
-              {{ FLOW_STAGE_LABELS[r.flowStatus] ?? r.flowStatus }}
+              {{ flowStageLabel(r.flowStatus) }}
             </TableCell>
             <TableCell class="px-4 py-2 text-right whitespace-nowrap">
               <Button variant="outline" size="sm" data-fn="M03.F02.I01" @click="openAssign(r)">
-                安排
+                {{ t("task.assign") }}
               </Button>
               <!-- @entry M03.F02.I03 任务取消（已安排的接样单「取消任务」按钮，清空 assignee + plannedTestDate） -->
               <Button
@@ -174,7 +166,7 @@ async function handleCancelAssign(r: SampleReceipt): Promise<void> {
                 data-fn="M03.F02.I03"
                 @click="handleCancelAssign(r)"
               >
-                取消任务
+                {{ t("task.cancel") }}
               </Button>
             </TableCell>
           </TableRow>
@@ -192,21 +184,27 @@ async function handleCancelAssign(r: SampleReceipt): Promise<void> {
     >
       <DialogContent class="sm:max-w-md gap-0">
         <DialogHeader class="mb-3">
-          <DialogTitle>任务安排 — {{ assignTarget?.commissionCode ?? "" }}</DialogTitle>
+          <DialogTitle>
+            {{ t("task.dialogTitle", { code: assignTarget?.commissionCode ?? "" }) }}
+          </DialogTitle>
           <DialogDescription>指定检测人员与计划检测日期。</DialogDescription>
         </DialogHeader>
         <div class="space-y-3">
           <Label class="text-xs block"
-            >检测人员 *
-            <Input v-model="assigneeName" placeholder="如：张三" class="mt-1" />
+            >{{ t("task.assignee") }} *
+            <Input
+              v-model="assigneeName"
+              :placeholder="t('task.assigneePlaceholder')"
+              class="mt-1"
+            />
           </Label>
           <Label class="text-xs block"
-            >计划检测日期 *
+            >{{ t("task.plannedDate") }} *
             <Input v-model="plannedTestDate" type="date" class="mt-1" />
           </Label>
         </div>
         <DialogFooter class="mt-4 justify-end gap-2">
-          <Button variant="outline" @click="assignTarget = null">取消</Button>
+          <Button variant="outline" @click="assignTarget = null">{{ t("common.cancel") }}</Button>
           <Button
             variant="default"
             class="bg-info hover:bg-info/90"
@@ -214,7 +212,7 @@ async function handleCancelAssign(r: SampleReceipt): Promise<void> {
             data-fn="M03.F02.I02"
             @click="handleSave()"
           >
-            保存
+            {{ t("common.save") }}
           </Button>
         </DialogFooter>
       </DialogContent>

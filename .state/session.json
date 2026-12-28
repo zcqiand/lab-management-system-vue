@@ -2,23 +2,28 @@
   "schema": 1,
   "project": "lab-management-system-vue",
   "updated_at": "2026-12-28",
-  "current_task": "六语内页波 R-B（dict/contracts）收官落账（全门 L0-L5 exit 0）；下一子波 R-C（flow/summary/report/task-report/dashboard）",
+  "current_task": "六语内页波 R-C + R-D1（receipts 列表/详情）实现完毕、anchors 守卫同步后全门 L0-L5 exit 0（2026-12-28 15:53）；卡在 phase=red 无红证据出区——待人跑 `python scripts/phase.py -p lab-management-system-vue --to green --force`（残余测试改动=anchors regex 代理更新+R-C AxiosRequestConfig 类型修+prettier，纯修旧测试类）",
   "done": [
     "六语登录镜像波收官（a8d5de1，22 例）",
     "R-A 收官（3361f1b：目录三件 + 六组件接线 + 4 例；shell.logout 本仓化=退出登录）",
-    "R-B 收官（2026-12-28：inner-dict/inner-contracts 两目录 + inner-messages 并域 + 4 page wrapper + CategoryDictList + ContractsList 接线 + tests/lib/innerI18nDictContracts.dom.test.ts 3 例；zh-CN 三处本仓化：contracts.subtitle / field.inspectionPerson/Phone=送检人族；CategoryDictList 弹窗 entity 走 endpoint→dict.entity.* 映射——不剥 title 后缀，en 下 Maintenance 剥不掉；ConfirmDialog 删除回调局部 const t 改名 target 避模板作用域遮蔽；测试定稿于出红之前零返工）",
-    "2026-12-28 R-B 全门 L0-L5 exit 0（隔离 45/45 绿）"
+    "R-B 收官（inner-dict/inner-contracts 两目录 + 4 wrapper + CategoryDictList + ContractsList 接线 + 3 例；zh-CN 三处本仓化）",
+    "R-C 收官（inner-flow/inner-task-report/inner-dashboard 三目录 + flow-labels.ts + inner-messages 并域 + 9 文件接线 + tests/lib/innerI18nFlowSummary.dom.test.ts 7 例；zh-CN 三处本仓化：task.title=任务分配 / report.archive.submit=归档完成 / dash.summaryDesc）",
+    "R-D1 收官（inner-receipt-list 17 键 + inner-receipt-detail 51 键两目录 + inner-messages 并域 + ReceiptsList/ReceiptDetail 接线 + tests/lib/innerI18nReceipts.dom.test.ts 5 例；zh-CN 两处本仓化：receipts.deleteTitle=删除接样 / deleteConfirm=确认删除接样单 {code}？…；既有 21+5 例钉全保持）",
+    "receiptsListAnchors.dom.test.ts 锚位守卫同步（3 regex 代理 zh 字面量→目录键 receipts\\.new/common\\.edit/common\\.delete，锁语义不变）",
+    "2026-12-28 15:53 R-C+R-D1 全门 L0-L5 exit 0（205 功能条目，494 测试全绿）",
+    "CHANGELOG R-C + R-D1 条目落账"
   ],
   "next": [
-    "lab-vue 内页波 R-C（flow/summary/report/task-report/dashboard 词条与接线；正典 lab-nextjs inner-flow/summary/report-messages.ts，react 子波测试 innerI18nFlowSummary.dom.test.tsx）",
-    "lab-vue R-D1（receipts，react innerI18nReceipts.dom.test.tsx）",
+    "待人跑 `python scripts/phase.py -p lab-management-system-vue --to green --force` 出红区（唯一剩余步骤，出区后门已是绿的无需重跑）",
+    "lab-vue R-C+R-D1 提交：git add 全部（2 目录新文件 + inner-messages + ReceiptsList/ReceiptDetail + flow-labels.ts + 2 测试新文件 + anchors 测试改 + CHANGELOG + .state 三件），commit 带 Co-Authored-By: Claude Code <noreply@anthropic.com>",
     "lab-angular 内页镜像（正典 lab-nextjs RA/B/C/D1 全目录；react/vue 已收官）",
     "提交/推送待人裁；跨仓共享 i18n SSOT 升格 shared 需人批；Phase 2 参考数据翻译挂账；mobile 栈内页镜像挂账"
   ],
-  "next0-first-step": "先读 react tests/lib/innerI18nFlowSummary.dom.test.tsx + src/i18n/inner-flow-messages.ts / inner-summary-messages.ts / inner-report-messages.ts 三目录；zh-CN 值=react 逐字，若 vue 既有字面量分叉先列 divergence 清单再复制；然后读 vue 对应组件，测试定稿→gate L4 真红→--to green→复制目录+接线→全门→CHANGELOG+session.json 落账",
+  "next0-first-step": "人跑 --force 出区后直接 git status 对账提交（门已全绿不用重跑）；lab-angular 起手先读 lab-react tests/lib/innerI18nReceipts.dom.test.tsx + src/i18n/inner-receipt-*.ts 与本仓 vue 同名文件（正典链 nextjs→react→vue→angular）",
   "open_questions": [
+    "lab-vue phase=red 无红证据：待人跑 `python scripts/phase.py -p lab-management-system-vue --to green --force`（残余改动纯修旧测试类，ADR-0044 --force 须人）",
     "六仓 i18n 内核为同构复制（各仓零依赖），是否升格为 shared 生成物需人裁"
   ],
-  "dont": "测试写入必须全部完成于出红区之前（R-A 实付二次入红无证据；R-B 测试定稿于出红之前零返工验证有效）；shell.logout=退出登录 / contracts.subtitle / field.inspectionPerson/Phone=送检人族 本仓化值勿回退到 react 正典；CategoryDictList 弹窗 entity=endpoint→dict.entity.* 映射（勿回退剥 title 后缀——en 下 Maintenance 剥不掉）；ConfirmDialog 删除回调局部名勿用 t（模板作用域 t=i18n 函数）；i18n 默认语言不追加 ?locale=；Phase 1 只译 UI chrome，禁把测试/演示数据/后端契约字面量硬翻",
-  "last_gate_passed_at": "2026-12-28（R-B 全门 L0-L5 exit 0）"
+  "dont": "测试写入必须全部完成于出红区之前（R-A/R-C/R-D1 三度实付：出红后任何 tests/ 写入自动再入红且全绿无证据卡死）；需带 config 参数的 axios mock 一次定稿 AxiosRequestConfig 类型（orval query 参数在 config 对象）；script 内 computed 取值须 .value；源码级锚位 regex 锁的是「锚位旁是对应按钮」语义，i18n 后代理=目录键调用非 zh 字面量；本仓化值勿回退 react 正典：shell.logout=退出登录 / contracts.subtitle / field.inspectionPerson/Phone=送检人族 / task.title=任务分配 / report.archive.submit=归档完成 / dash.summaryDesc / receipts.deleteTitle=删除接样 / deleteConfirm=确认删除接样单 {code}？…；局部名勿用 t；默认语言不追加 ?locale=；Phase 1 只译 UI chrome 禁翻测试/演示数据/后端契约字面量",
+  "last_gate_passed_at": "2026-12-28 15:53（R-C+R-D1 全门 L0-L5 exit 0）"
 }

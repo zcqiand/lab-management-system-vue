@@ -24,50 +24,50 @@ import TableRow from "@/components/ui/TableRow.vue";
 import TableHead from "@/components/ui/TableHead.vue";
 import TableCell from "@/components/ui/TableCell.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
+import { t } from "@/i18n";
 
 // 类型走 orval 生成物（src/api/endpoints/model）——SSOT 是 shared TypeSpec。
 
-const STATUS_LABEL: Record<string, string> = {
-  receiving: "接样",
-  task_assignment: "任务分配",
-  data_entry: "数据录入",
-  review: "审核",
-  approval: "批准",
-  issuance: "发放",
-  archived: "归档",
-  completed: "已完成",
-};
+// 六语目录（R-C）：computed 包裹使切语言即时重译
+const STATUS_LABEL = computed<Record<string, string>>(() => ({
+  receiving: t("dash.status.receiving"),
+  task_assignment: t("dash.status.task_assignment"),
+  data_entry: t("dash.status.data_entry"),
+  review: t("dash.status.review"),
+  approval: t("dash.status.approval"),
+  issuance: t("dash.status.issuance"),
+  archived: t("dash.status.archived"),
+  completed: t("dash.status.completed"),
+}));
 
 // REQ-2026-020 I03/I04：与 react SummaryList 同款常量（key 顺序即漏斗段序）
-const FUNNEL_LABELS: Array<{
-  key: keyof DashboardStats["funnelByStage"];
-  label: string;
-}> = [
-  { key: "pending_collect", label: "待取样" },
-  { key: "received", label: "已收样" },
-  { key: "testing", label: "试验中" },
-  { key: "reporting", label: "报告编制" },
-  { key: "reviewing", label: "待审核" },
-  { key: "issued", label: "已签发" },
-];
+const FUNNEL_LABELS = computed<
+  Array<{ key: keyof DashboardStats["funnelByStage"]; label: string }>
+>(() => [
+  { key: "pending_collect", label: t("dash.stage.pending_collect") },
+  { key: "received", label: t("dash.stage.received") },
+  { key: "testing", label: t("dash.stage.testing") },
+  { key: "reporting", label: t("dash.stage.reporting") },
+  { key: "reviewing", label: t("dash.stage.reviewing") },
+  { key: "issued", label: t("dash.stage.issued") },
+]);
 
-const MATERIAL_LABELS: Array<{
-  key: keyof DashboardStats["qualifiedRateByMaterial"];
-  label: string;
-}> = [
-  { key: "concrete", label: "混凝土" },
-  { key: "rebar", label: "钢筋" },
-  { key: "sand", label: "砂石" },
-];
+const MATERIAL_LABELS = computed<
+  Array<{ key: keyof DashboardStats["qualifiedRateByMaterial"]; label: string }>
+>(() => [
+  { key: "concrete", label: t("dash.material.concrete") },
+  { key: "rebar", label: t("dash.material.rebar") },
+  { key: "sand", label: t("dash.material.sand") },
+]);
 
 function pct(n: number): string {
   return `${(n * 100).toFixed(1)}%`;
 }
 
-// I04 漏斗合计（funnel-empty 与条形渲染的开关）
+// I04 漏斗合计（funnel-empty 与条形渲染的开关）——script 内 computed 取值需 .value
 const funnelTotal = computed(() =>
   stats.value
-    ? FUNNEL_LABELS.reduce((acc, s) => acc + (stats.value!.funnelByStage[s.key] ?? 0), 0)
+    ? FUNNEL_LABELS.value.reduce((acc, s) => acc + (stats.value!.funnelByStage[s.key] ?? 0), 0)
     : 0,
 );
 
@@ -95,7 +95,7 @@ async function load(): Promise<void> {
     data.value = summaryRes.data ?? null;
     stats.value = statsRes.data ?? null;
   } catch (e: unknown) {
-    error.value = e instanceof Error ? e.message : "汇总加载失败";
+    error.value = e instanceof Error ? e.message : t("dash.summaryLoadFailed");
     data.value = null;
   } finally {
     loading.value = false;
@@ -117,22 +117,22 @@ watch(categoryCode, () => {
   <!-- B6 加载态：两源到齐前整页 PageLoading，不渲染空壳 -->
   <PageLoading v-if="showPageLoading" />
   <div v-else data-fn="M05.F01.I01" class="space-y-4">
-    <PageHeader title="报告汇总" description="按报告类别汇总报告产出与结论" />
+    <PageHeader :title="t('dash.summaryTitle')" :description="t('dash.summaryDesc')" />
     <div>
       <div class="mb-3 flex items-end gap-3">
         <div>
-          <Label for="categoryCode">报告类别</Label>
+          <Label for="categoryCode">{{ t("dash.categoryLabel") }}</Label>
           <Select v-model="categoryCode">
             <SelectTrigger id="categoryCode" class="border rounded h-9 px-2 text-sm bg-white w-48">
               <SelectValue placeholder="请选择类别" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">全部</SelectItem>
-              <SelectItem value="RC">建材检测（RC）</SelectItem>
-              <SelectItem value="ST">主体结构（ST）</SelectItem>
-              <SelectItem value="MT">钢结构（MT）</SelectItem>
-              <SelectItem value="AD">建筑节能（AD）</SelectItem>
-              <SelectItem value="ID">室内环境（ID）</SelectItem>
+              <SelectItem value="ALL">{{ t("dash.category.all") }}</SelectItem>
+              <SelectItem value="RC">{{ t("dash.category.rc") }}</SelectItem>
+              <SelectItem value="ST">{{ t("dash.category.st") }}</SelectItem>
+              <SelectItem value="MT">{{ t("dash.category.mt") }}</SelectItem>
+              <SelectItem value="AD">{{ t("dash.category.ad") }}</SelectItem>
+              <SelectItem value="ID">{{ t("dash.category.id") }}</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -146,7 +146,7 @@ watch(categoryCode, () => {
         v-if="!loading && data && data.rows.length === 0"
         class="text-sm text-muted-foreground text-center py-8"
       >
-        暂无报告
+        {{ t("dash.noReports") }}
       </div>
 
       <Table v-else-if="data && data.rows.length > 0" class="w-full text-sm">
@@ -169,12 +169,12 @@ watch(categoryCode, () => {
               <span
                 v-else-if="c.key === 'result' && row[c.key] === 'qualified'"
                 class="inline-flex items-center rounded bg-success/10 text-success px-2 py-0.5 text-xs"
-                >合格</span
+                >{{ t("flow.result.pass") }}</span
               >
               <span
                 v-else-if="c.key === 'result' && row[c.key] === 'unqualified'"
                 class="inline-flex items-center rounded bg-destructive/10 text-destructive px-2 py-0.5 text-xs"
-                >不合格</span
+                >{{ t("flow.result.fail") }}</span
               >
               <span v-else>{{ String(row[c.key] ?? "-") }}</span>
             </TableCell>
@@ -183,7 +183,9 @@ watch(categoryCode, () => {
       </Table>
 
       <div class="mt-2 text-sm text-muted-foreground">
-        <span v-if="data">共 {{ data.rows.length }} 条 — {{ data.summaryName }}</span>
+        <span v-if="data">
+          {{ t("dash.totalLine", { count: data.rows.length, name: data.summaryName }) }}
+        </span>
       </div>
     </div>
 
@@ -191,59 +193,61 @@ watch(categoryCode, () => {
 
     <div data-fn="M05.F01.I02" class="grid grid-cols-2 md:grid-cols-5 gap-3">
       <div class="rounded-xl border bg-card p-4">
-        <div class="text-xs text-muted-foreground">合同数</div>
+        <div class="text-xs text-muted-foreground">{{ t("dash.contractCount") }}</div>
         <div class="text-3xl font-semibold">{{ stats?.contractCount ?? "-" }}</div>
       </div>
       <div class="rounded-xl border bg-card p-4">
-        <div class="text-xs text-muted-foreground">接样数</div>
+        <div class="text-xs text-muted-foreground">{{ t("dash.receiptCount") }}</div>
         <div class="text-3xl font-semibold">{{ stats?.receiptCount ?? "-" }}</div>
       </div>
       <div class="rounded-xl border bg-card p-4">
-        <div class="text-xs text-muted-foreground">样品数</div>
+        <div class="text-xs text-muted-foreground">{{ t("dash.sampleCount") }}</div>
         <div class="text-3xl font-semibold">{{ stats?.sampleCount ?? "-" }}</div>
       </div>
       <div class="rounded-xl border bg-card p-4">
-        <div class="text-xs text-muted-foreground">待办任务</div>
+        <div class="text-xs text-muted-foreground">{{ t("dash.pendingTaskCount") }}</div>
         <div class="text-3xl font-semibold text-warning">{{ stats?.pendingTaskCount ?? "-" }}</div>
       </div>
       <div class="rounded-xl border bg-card p-4">
-        <div class="text-xs text-muted-foreground">按状态分布</div>
+        <div class="text-xs text-muted-foreground">{{ t("dash.byStatus") }}</div>
         <div class="text-sm space-y-1 pt-1">
-          <div>草稿：{{ stats?.reportCountByStatus.draft ?? 0 }}</div>
-          <div>审核中：{{ stats?.reportCountByStatus.reviewing ?? 0 }}</div>
-          <div>已发：{{ stats?.reportCountByStatus.issued ?? 0 }}</div>
+          <div>{{ t("dash.draftCount", { count: stats?.reportCountByStatus.draft ?? 0 }) }}</div>
+          <div>
+            {{ t("dash.reviewingCount", { count: stats?.reportCountByStatus.reviewing ?? 0 }) }}
+          </div>
+          <div>{{ t("dash.issuedCount", { count: stats?.reportCountByStatus.issued ?? 0 }) }}</div>
         </div>
       </div>
     </div>
 
     <!-- @entry M05.F01.I03 核心指标卡（REQ-2026-020，镜像 react SummaryList 同名区块）-->
     <section data-fn="M05.F01.I03" data-testid="dashboard-metrics" class="space-y-3">
-      <h2 class="text-base font-semibold">核心指标</h2>
+      <h2 class="text-base font-semibold">{{ t("dash.metricsTitle") }}</h2>
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
         <div data-testid="metric-today-tests" class="rounded-xl border bg-card p-4">
-          <div class="text-xs text-muted-foreground">今日试验总数</div>
+          <div class="text-xs text-muted-foreground">{{ t("dash.todayTests") }}</div>
           <div class="text-2xl font-semibold tabular-nums pt-1">
             {{ stats?.todayTestCount ?? "—" }}
-            <span class="text-sm font-normal text-muted-foreground ml-1">项</span>
+            <span class="text-sm font-normal text-muted-foreground ml-1">{{ t("dash.unit") }}</span>
           </div>
         </div>
         <div data-testid="metric-output" class="rounded-xl border bg-card p-4">
-          <div class="text-xs text-muted-foreground">报告产出量</div>
+          <div class="text-xs text-muted-foreground">{{ t("dash.reportOutput") }}</div>
           <div v-if="stats" data-testid="metric-output-detail" class="text-sm space-y-1 pt-1">
             <div>
-              已生成：<b>{{ stats.reportOutputByStatus.generated }}</b>
+              {{ t("dash.generated") }}<b>{{ stats.reportOutputByStatus.generated }}</b>
             </div>
             <div>
-              待审核：<b>{{ stats.reportOutputByStatus.pending }}</b>
+              {{ t("dash.pendingReview") }}<b>{{ stats.reportOutputByStatus.pending }}</b>
             </div>
             <div>
-              已签发：<b>{{ stats.reportOutputByStatus.issued }}</b>
+              {{ t("dash.issued") }}<b>{{ stats.reportOutputByStatus.issued }}</b>
             </div>
           </div>
           <div v-else class="text-2xl font-semibold pt-1">—</div>
         </div>
         <div data-testid="metric-qualified-rate" class="rounded-xl border bg-card p-4">
-          <div class="text-xs text-muted-foreground">检测合格率</div>
+          <div class="text-xs text-muted-foreground">{{ t("dash.qualifiedRate") }}</div>
           <ul v-if="stats" data-testid="metric-qualified-detail" class="text-sm space-y-1 pt-1">
             <li v-for="m in MATERIAL_LABELS" :key="m.key">
               {{ m.label }}：<b>{{ pct(stats.qualifiedRateByMaterial[m.key].rate) }}</b>
@@ -261,7 +265,7 @@ watch(categoryCode, () => {
 
     <!-- @entry M05.F01.I04 任务状态漏斗（REQ-2026-020，镜像 react SummaryList 同名区块）-->
     <section data-fn="M05.F01.I04" data-testid="dashboard-funnel" class="space-y-3">
-      <h2 class="text-base font-semibold">试验任务状态</h2>
+      <h2 class="text-base font-semibold">{{ t("dash.funnelTitle") }}</h2>
       <div
         v-if="stats && funnelTotal > 0"
         data-testid="funnel-bars"
@@ -285,20 +289,22 @@ watch(categoryCode, () => {
               }"
             />
             <div class="absolute inset-0 flex items-center justify-end pr-2 text-xs tabular-nums">
-              {{ stats.funnelByStage[s.key] }} 项
+              {{ stats.funnelByStage[s.key] }} {{ t("dash.unit") }}
             </div>
           </div>
         </div>
-        <div class="text-xs text-muted-foreground pt-1">合计 {{ funnelTotal }} 项</div>
+        <div class="text-xs text-muted-foreground pt-1">
+          {{ t("dash.total", { count: funnelTotal }) }}
+        </div>
       </div>
       <div
         v-else-if="stats"
         data-testid="funnel-empty"
         class="text-sm text-muted-foreground rounded-xl border bg-card p-4"
       >
-        当前无任务
+        {{ t("dash.noTasks") }}
       </div>
-      <div v-else class="text-sm text-muted-foreground">载入中…</div>
+      <div v-else class="text-sm text-muted-foreground">{{ t("dash.loading") }}</div>
     </section>
   </div>
 </template>
