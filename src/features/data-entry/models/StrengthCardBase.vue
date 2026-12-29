@@ -20,6 +20,7 @@ import TableRow from "@/components/ui/TableRow.vue";
 import TableHead from "@/components/ui/TableHead.vue";
 import TableCell from "@/components/ui/TableCell.vue";
 import { autoVerdict, parseStrengthRecord, type StrengthResult } from "./cement-strength";
+import { dictVerdict, getLocale } from "@/i18n";
 
 const MANUAL_VERDICTS = ["合格", "不合格"] as const;
 // reka-ui SelectItem 禁 value=""（空串是「未选中」的内部语义），
@@ -86,6 +87,9 @@ const verdict = computed(() => {
   }
   return record?.verdict ?? "";
 });
+
+// refdata-i18n Task 12：verdict 展示面走 ②UI 字典闭集映射（手选输入侧仍 zh 值）。
+const verdictDisplay = computed(() => dictVerdict(verdict.value, getLocale()));
 
 function requirementLabel(r: ParamTechReq): string {
   const unit = r.unit ? ` ${r.unit}` : "";
@@ -166,7 +170,7 @@ const verdictClass = computed(() =>
       <span class="text-sm font-medium">
         {{ p.canonicalName || p.name }}<span v-if="p.unit">（{{ p.unit }}）</span>
       </span>
-      <span :class="['text-xs', verdictClass]">{{ verdict || "未评定" }}</span>
+      <span :class="['text-xs', verdictClass]">{{ verdictDisplay || "未评定" }}</span>
     </div>
     <Table class="w-full text-xs">
       <TableHeader class="text-muted-foreground">

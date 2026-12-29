@@ -24,6 +24,7 @@ import {
   REBAR_DIAMETER_MM,
   type TensileSpecimen,
 } from "./rebar-welding";
+import { dictVerdict, getLocale } from "@/i18n";
 
 const FRACTURE_OPTIONS = ["母材断裂", "焊缝断裂", "热影响区断裂", "其他"];
 const MANUAL_VERDICTS = ["合格", "不合格"] as const;
@@ -74,6 +75,8 @@ const req = computed<ParamTechReq | undefined>(
     (reqOptions.value[0] as ParamTechReq | undefined),
 );
 const verdict = computed(() => autoVerdict(mean.value, req.value as never));
+// refdata-i18n Task 12：verdict 展示面走 ②UI 字典闭集映射。
+const verdictDisplay = computed(() => dictVerdict(verdict.value, getLocale()));
 
 function emit(next: TensileSpecimen) {
   onChange({ result: JSON.stringify(next) });
@@ -142,7 +145,7 @@ const trialIndices: [0, 1, 2] = [0, 1, 2];
         <span class="ml-2 text-xs text-muted-foreground">3 试件 / JGJ/T 27-2014</span>
       </span>
       <span class="text-xs">
-        <span v-if="verdict" :class="verdictClass">{{ verdict }}</span>
+        <span v-if="verdict" :class="verdictClass">{{ verdictDisplay }}</span>
         <Select
           v-else
           :model-value="record?.verdict || NONE"

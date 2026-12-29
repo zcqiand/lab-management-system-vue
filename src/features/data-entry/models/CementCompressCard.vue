@@ -12,6 +12,7 @@ import {
   autoVerdict,
   type StrengthResult,
 } from "./cement-strength";
+import { dictVerdict, getLocale } from "@/i18n";
 
 const props = defineProps<ParamModelProps>();
 const { parameter: p, record: rec, onChange, readOnly = false, config, sampleId } = props;
@@ -41,6 +42,8 @@ const matchedReq = computed(() => {
 });
 
 const verdict = computed(() => autoVerdict(result.value.mean, matchedReq.value as never));
+// refdata-i18n Task 12：verdict 展示面走 ②UI 字典闭集映射。
+const verdictDisplay = computed(() => dictVerdict(verdict.value, getLocale()));
 
 function updateLoad(i: number, v: string) {
   if (readOnly) return;
@@ -89,6 +92,6 @@ function updateLoad(i: number, v: string) {
         </div>
       </div>
     </div>
-    <div v-if="verdict" class="text-xs text-muted-foreground">评定：{{ verdict }}</div>
+    <div v-if="verdict" class="text-xs text-muted-foreground">评定：{{ verdictDisplay }}</div>
   </div>
 </template>

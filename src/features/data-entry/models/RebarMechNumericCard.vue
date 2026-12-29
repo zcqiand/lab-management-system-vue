@@ -27,6 +27,7 @@ import {
   type RebarMechResult,
   type RebarMechFormula,
 } from "./rebar-mechanics";
+import { dictVerdict, getLocale } from "@/i18n";
 
 const MANUAL_VERDICTS = ["合格", "不合格"] as const;
 // reka-ui SelectItem 禁 value=""；原 <option value="">未评定/未选/—</option> 走哨兵值。
@@ -140,6 +141,8 @@ const strengths = computed<number[]>(() => {
 });
 const mean = computed(() => meanOf(strengths.value, round.value));
 const verdict = computed(() => autoVerdict(mean.value, req.value as never));
+// refdata-i18n Task 12：verdict 展示面走 ②UI 字典闭集映射。
+const verdictDisplay = computed(() => dictVerdict(verdict.value, getLocale()));
 
 function buildResult(next: RebarMechResult, nextStrengths: number[]): RebarMechResult {
   return { ...next, strengths: nextStrengths, mean: meanOf(nextStrengths, round.value) };
@@ -214,7 +217,7 @@ const indices = computed(() => Array.from({ length: count.value }, (_, i) => i))
         </span>
       </span>
       <span class="text-xs">
-        <span v-if="verdict" :class="verdictClass">{{ verdict }}</span>
+        <span v-if="verdict" :class="verdictClass">{{ verdictDisplay }}</span>
         <Select
           v-else
           :model-value="record?.verdict || NONE"

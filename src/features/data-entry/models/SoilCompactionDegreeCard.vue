@@ -19,6 +19,7 @@ import {
   type CompactionDegreeRow,
   type CompactionDegreeComputed,
 } from "./soil-compaction-degree";
+import { dictVerdict, getLocale } from "@/i18n";
 
 interface ParsedState {
   maxDryDensity: number;
@@ -215,7 +216,7 @@ function verdictCls(verdict: string): string {
             {{ r.degree || "—" }}
           </TableCell>
           <TableCell :class="verdictCls(r.verdict)" :data-testid="`verdict-${i}`">
-            {{ r.verdict || "—" }}
+            {{ dictVerdict(r.verdict, getLocale()) || "—" }}
           </TableCell>
         </TableRow>
       </TableBody>
