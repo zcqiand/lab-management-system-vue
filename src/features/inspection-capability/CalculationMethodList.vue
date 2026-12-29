@@ -46,6 +46,8 @@ import SelectItem from "@/components/ui/SelectItem.vue";
 import SelectTrigger from "@/components/ui/SelectTrigger.vue";
 import SelectValue from "@/components/ui/SelectValue.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
+import { getLocale } from "@/i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 import MarkdownRemark from "@/components/app/MarkdownRemark.vue";
 
 // @entry M06.F05.I01
@@ -60,6 +62,8 @@ function rowKey(row: CalcRule): string {
 interface Opt {
   code: string;
   name: string;
+  /** refdata-i18n ①数据孪生：五语译文（可空=未灌） */
+  nameI18n?: Record<string, string>;
 }
 
 const ALGORITHMS: Array<{ value: string; label: string }> = [
@@ -102,11 +106,14 @@ const items = computed<CalcRule[]>(() => {
   );
 });
 
+// refdata-i18n ①数据孪生消费点：反查名经 pickI18n 按当前 locale 取值
 function objectNameOf(code: string): string | undefined {
-  return objects.value.find((o) => o.code === code)?.name;
+  const o = objects.value.find((o) => o.code === code);
+  return o ? pickI18n(o.name, o.nameI18n, getLocale()) : undefined;
 }
 function parameterNameOf(code: string): string | undefined {
-  return parameters.value.find((p) => p.code === code)?.name;
+  const p = parameters.value.find((p) => p.code === code);
+  return p ? pickI18n(p.name, p.nameI18n, getLocale()) : undefined;
 }
 
 type Mode = { kind: "idle" } | { kind: "create" } | { kind: "edit"; item: CalcRule };
@@ -324,7 +331,10 @@ async function confirmDelete(): Promise<void> {
             }}</span>
           </TableCell>
           <TableCell class="px-4 py-2">
-            <MarkdownRemark :text="row.remark ?? ''" class-name="text-sm" />
+            <MarkdownRemark
+              :text="row.remark ? pickI18n(row.remark, row.remarkI18n, getLocale()) : ''"
+              class-name="text-sm"
+            />
           </TableCell>
           <TableCell class="px-4 py-2 text-xs whitespace-nowrap">
             <Button

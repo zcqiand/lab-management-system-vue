@@ -40,6 +40,8 @@ import TableRow from "@/components/ui/TableRow.vue";
 import ConfirmDialog from "@/components/app/ConfirmDialog.vue";
 import ReportNameLinkDialog from "@/features/report-names/ReportNameLinkDialog.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
+import { getLocale } from "@/i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 import { unwrapListResponse } from "@/lib/responses";
 
 // 类型走 orval 生成物（src/api/endpoints/model）——SSOT 是 shared TypeSpec。
@@ -275,8 +277,13 @@ async function handleDeleteConfirm(): Promise<void> {
             class="border-t hover:bg-muted"
           >
             <TableCell class="px-4 py-2 font-mono text-xs">{{ r.code }}</TableCell>
-            <TableCell class="px-4 py-2">{{ r.name }}</TableCell>
-            <TableCell class="px-4 py-2">{{ r.fullName ?? "—" }}</TableCell>
+            <TableCell class="px-4 py-2">{{
+              /* refdata-i18n ①数据孪生消费点：name/fullName 经 pickI18n 按 locale 取值 */
+              pickI18n(r.name, r.nameI18n, getLocale())
+            }}</TableCell>
+            <TableCell class="px-4 py-2">{{
+              r.fullName ? pickI18n(r.fullName, r.fullNameI18n, getLocale()) : "—"
+            }}</TableCell>
             <TableCell class="px-4 py-2 font-mono text-xs">{{ r.templatePath ?? "—" }}</TableCell>
             <TableCell class="px-4 py-2 text-xs text-muted-foreground">{{ r.sortOrder }}</TableCell>
             <TableCell class="px-4 py-2 text-right whitespace-nowrap">

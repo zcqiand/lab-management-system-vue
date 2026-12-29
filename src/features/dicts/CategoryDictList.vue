@@ -69,7 +69,8 @@ import SelectTrigger from "@/components/ui/SelectTrigger.vue";
 import SelectContent from "@/components/ui/SelectContent.vue";
 import SelectItem from "@/components/ui/SelectItem.vue";
 import SelectValue from "@/components/ui/SelectValue.vue";
-import { t } from "@/i18n";
+import { t, getLocale } from "@/i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 
 // endpoint → dict.entity.* 键（正典 react 同款映射；弹窗标题实体名来源）
 const ENTITY_KEY = {
@@ -565,9 +566,12 @@ function dialogTitle(): string {
             >
               {{ item.sortOrder ?? "-" }}
             </span>
-            <span class="flex-1 truncate">{{ item.name }}</span>
+            <span class="flex-1 truncate">{{
+              /* refdata-i18n ①数据孪生消费点：name/remark 经 pickI18n 按 locale 取值 */
+              pickI18n(item.name, item.nameI18n, getLocale())
+            }}</span>
             <span class="flex-1 truncate text-xs text-muted-foreground">
-              {{ item.remark ?? "" }}
+              {{ item.remark ? pickI18n(item.remark, item.remarkI18n, getLocale()) : "" }}
             </span>
             <div class="space-x-2">
               <Button

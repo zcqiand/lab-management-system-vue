@@ -65,6 +65,8 @@ import SelectItem from "@/components/ui/SelectItem.vue";
 import SelectTrigger from "@/components/ui/SelectTrigger.vue";
 import SelectValue from "@/components/ui/SelectValue.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
+import { getLocale } from "@/i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 
 // 失败兜底：axios catch 需要一个 AxiosResponse 形态的对象占位；
 // unwrapListResponse 只读 .data，所以这个 stub 仅 .data 字段被消费。
@@ -92,6 +94,7 @@ interface ListItem {
   id: string;
   code: string;
   name: string;
+  nameI18n?: Record<string, string>;
   sortOrder?: number;
   enabled?: boolean;
   isOfficial?: boolean;
@@ -99,6 +102,7 @@ interface ListItem {
   sourceType?: string;
   status?: string;
   unit?: string;
+  unitI18n?: Record<string, string>;
   version?: string;
   parameterNames?: string;
   standardCodes?: string;
@@ -773,10 +777,13 @@ function cellOf(item: ListItem, idx: number): string {
     case 0:
       return item.code;
     case 1:
-      return item.name;
+      // refdata-i18n ①数据孪生消费点：name 列经 pickI18n 按当前 locale 取值
+      // （getLocale 读 vue ref，渲染期追踪，切换即重渲）
+      return pickI18n(item.name, item.nameI18n, getLocale());
     case 2:
       if (props.resource === "specialties") return item.officialNo ?? "-";
-      if (props.resource === "parameters") return item.unit ?? "-";
+      if (props.resource === "parameters")
+        return item.unit ? pickI18n(item.unit, item.unitI18n, getLocale()) : "-";
       if (props.resource === "standards") return item.version ?? "-";
       return paramNamesOfObject(item.code);
     case 3:
