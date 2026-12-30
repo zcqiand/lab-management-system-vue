@@ -142,7 +142,7 @@
         "output\\lab-management-system-contract-test\\tests\\summary.test.ts:1977 (annot)",
         "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:1253 (annot)",
         "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:6133 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:4031 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:5215 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:1037 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records.test.ts:2104 (annot)"
       ],
@@ -173,9 +173,11 @@
       ],
       "tests": [
         "[M01.F04.I01] demo 兜底旧 path 别名映射到真实路由",
+        "[M01.F04.I01] en locale：请求携带 Accept-Language: en（后端选 en 孪生树）",
         "[M01.F04.I01] saas 快照 path（无斜杠）归一化为绝对路由",
         "[M01.F04.I01] 失败：抛错上抛，AppShell 渲染错误态（demo 兜底删除）",
         "[M01.F04.I01] 成功：/api/auth/menus 契约树 → AppShell 分组侧栏渲染（镜像 react）",
+        "[M01.F04.I01] 默认 zh-CN：不带 Accept-Language 头（请求形状不变，默认无头全兼容）",
         "output\\lab-management-system-contract-test\\tests\\auth-read.test.ts:2081 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:3245 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:7980 (annot)",
@@ -271,7 +273,7 @@
         "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:1343 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:1784 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:2687 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:2790 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:2807 (annot)",
         "output\\lab-management-system-contract-test\\tests\\param-interfaces.test.ts:1339 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:1488 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names.test.ts:1611 (annot)",
@@ -301,7 +303,7 @@
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:3989 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:8707 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:3413 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:3215 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5868 (annot)",
         "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:2599 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:2346 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:4508 (annot)",
@@ -1413,7 +1415,7 @@
       "tests": [
         "[M04.F07.I02] 规格维护：新建按钮开弹窗",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:4138 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:3631 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:7564 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:5199 (annot)"
       ],
       "entry": [
@@ -1499,7 +1501,7 @@
       "designs": [],
       "tests": [
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:4860 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4055 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:9027 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:7938 (annot)"
       ],
       "entry": [
@@ -1840,7 +1842,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4488 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:9460 (annot)"
       ],
       "entry": []
     },
@@ -1923,7 +1925,7 @@
       "tests": [
         "[M06.F03.I02] toggle：未关联标准 → POST 后按钮翻「解除关联」",
         "[M06.F03.I02] 关联弹窗：列出标准 + 已关联态（IP-0001 已关联 GB 175-2023）",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4947 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:9919 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityList.vue",
@@ -1958,7 +1960,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5863 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:10835 (annot)"
       ],
       "entry": []
     },
@@ -2020,7 +2022,7 @@
       ],
       "tests": [
         "[M06.F04.I01][M06.F04.I02] F04 新建按钮 + 编辑按钮",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5405 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:10377 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityList.vue"
