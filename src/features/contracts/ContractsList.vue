@@ -49,7 +49,8 @@ import TableHeader from "@/components/ui/TableHeader.vue";
 import TableRow from "@/components/ui/TableRow.vue";
 import ConfirmDialog from "@/components/app/ConfirmDialog.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
-import { t } from "@/i18n";
+import { t, getLocale } from "@/i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 
 // 类型走 orval 生成物（src/api/endpoints/model）——SSOT 是 shared TypeSpec。
 type Mode = { kind: "idle" } | { kind: "create" } | { kind: "edit"; id: string };
@@ -402,9 +403,16 @@ async function submitForm(): Promise<void> {
             class="border-t hover:bg-muted"
           >
             <TableCell class="px-4 py-2 font-mono text-xs">{{ c.contractCode }}</TableCell>
-            <TableCell class="px-4 py-2">{{ c.projectName }}</TableCell>
-            <TableCell class="px-4 py-2">{{ c.clientUnit }}</TableCell>
-            <TableCell class="px-4 py-2">{{ c.witness }}</TableCell>
+            <!-- refdata-i18n 孪生消费点：三列经 pickI18n 按 locale 取值（缺键回基列） -->
+            <TableCell class="px-4 py-2">
+              {{ pickI18n(c.projectName, c.projectNameI18n, getLocale()) }}
+            </TableCell>
+            <TableCell class="px-4 py-2">
+              {{ pickI18n(c.clientUnit, c.clientUnitI18n, getLocale()) }}
+            </TableCell>
+            <TableCell class="px-4 py-2">
+              {{ pickI18n(c.witness, c.witnessI18n, getLocale()) }}
+            </TableCell>
             <TableCell class="px-4 py-2">
               <span :class="statusBadgeClass(c.status)">
                 {{

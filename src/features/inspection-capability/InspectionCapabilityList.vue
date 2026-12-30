@@ -159,6 +159,9 @@ const fnDelete = computed(() => FN_DELETE[props.resource]);
 interface Opt {
   code: string;
   name: string;
+  // refdata-i18n 孪生列（optional object；缺键回基列）。数据实际来自 orval
+  // 生成物（InspectionSpecialty/Object/Parameter 自带 nameI18n），这里收窄面补型
+  nameI18n?: Record<string, string>;
   inspectionSpecialtyCode?: string;
 }
 
@@ -282,11 +285,17 @@ const items = computed<ListItem[]>(() => {
 function joinOrDash(values: string[]): string {
   return values.length > 0 ? values.join("、") : "-";
 }
+// refdata-i18n 孪生消费点：join 列 code→name 反查经 pickI18n 按 locale 取值
+//（缺键回基列；反查不命中回 code，语义不变）
+function localizedName(options: Opt[], code: string): string {
+  const found = options.find((o) => o.code === code);
+  return pickI18n(found?.name, found?.nameI18n, getLocale()) || code;
+}
 function paramNamesOfObject(objCode: string): string {
   const codes = objectParamLinks.value
     .filter((l) => l.inspectionObjectCode === objCode)
     .map((l) => l.inspectionParameterCode);
-  return joinOrDash(codes.map((c) => parameterOptions.value.find((p) => p.code === c)?.name ?? c));
+  return joinOrDash(codes.map((c) => localizedName(parameterOptions.value, c)));
 }
 function stdCodesOfObject(objCode: string): string {
   return joinOrDash(
@@ -299,7 +308,7 @@ function objectNamesOfParam(paramCode: string): string {
   const codes = objectParamLinks.value
     .filter((l) => l.inspectionParameterCode === paramCode)
     .map((l) => l.inspectionObjectCode);
-  return joinOrDash(codes.map((c) => objectOptions.value.find((o) => o.code === c)?.name ?? c));
+  return joinOrDash(codes.map((c) => localizedName(objectOptions.value, c)));
 }
 function stdCodesOfParam(paramCode: string): string {
   return joinOrDash(
@@ -312,7 +321,7 @@ function paramNamesOfStandard(stdCode: string): string {
   const codes = stdParamLinks.value
     .filter((l) => l.inspectionStandardCode === stdCode)
     .map((l) => l.inspectionParameterCode);
-  return joinOrDash(codes.map((c) => parameterOptions.value.find((p) => p.code === c)?.name ?? c));
+  return joinOrDash(codes.map((c) => localizedName(parameterOptions.value, c)));
 }
 
 // —— 左树（1.B⑫ batch 3，镜像 react 9a4324a）：objects 页=专项一级导航
@@ -359,18 +368,21 @@ const treeGroups = computed<TreeGroup[]>(() => {
     }
   }
   for (const s of specialtyOptions.value) {
+    // refdata-i18n 孪生消费点：树分组/叶名经 pickI18n 按 locale 取值（getLocale
+    // 读 vue ref，渲染期追踪，切换即重渲）
+    const spName = pickI18n(s.name, s.nameI18n, getLocale());
     const members = bySp.get(s.code) ?? [];
     if (props.resource === "objects") {
-      groups.push({ code: s.code, name: s.name, total: members.length, leaves: [] });
+      groups.push({ code: s.code, name: spName, total: members.length, leaves: [] });
     } else {
       const leaves = members.map((o) => ({
         code: o.code,
-        name: o.name,
+        name: pickI18n(o.name, o.nameI18n, getLocale()),
         count: paramCounts[o.code] ?? 0,
       }));
       groups.push({
         code: s.code,
-        name: s.name,
+        name: spName,
         total: leaves.reduce((sum, l) => sum + l.count, 0),
         leaves,
       });
@@ -379,7 +391,7 @@ const treeGroups = computed<TreeGroup[]>(() => {
   if (props.resource === "parameters" && unlinked.length > 0) {
     const leaves = unlinked.map((o) => ({
       code: o.code,
-      name: o.name,
+      name: pickI18n(o.name, o.nameI18n, getLocale()),
       count: paramCounts[o.code] ?? 0,
     }));
     groups.push({
@@ -841,7 +853,7 @@ function cellOf(item: ListItem, idx: number): string {
             <SelectContent>
               <SelectItem value="__all__">全部专项</SelectItem>
               <SelectItem v-for="s in specialtyOptions" :key="s.code" :value="s.code">
-                {{ s.name }}
+                {{ pickI18n(s.name, s.nameI18n, getLocale()) }}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -855,7 +867,7 @@ function cellOf(item: ListItem, idx: number): string {
             <SelectContent>
               <SelectItem value="__all__">全部项目</SelectItem>
               <SelectItem v-for="o in objectOptions" :key="o.code" :value="o.code">
-                {{ o.name }}
+                {{ pickI18n(o.name, o.nameI18n, getLocale()) }}
               </SelectItem>
             </SelectContent>
           </Select>

@@ -14,7 +14,8 @@ import type { SampleReceipt } from "@/api/endpoints/model";
 import Button from "@/components/ui/Button.vue";
 import ReportPreviewModal from "@/features/data-entry/ReportPreviewModal.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
-import { t } from "@/i18n";
+import { t, getLocale } from "@/i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 import { flowStageLabel } from "@/lib/flow-labels";
 
 // 类型走 orval 生成物（src/api/endpoints/model）——SSOT 是 shared TypeSpec。
@@ -105,43 +106,47 @@ function alertError(msg: string): void {
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.projectName") }}</span
-            >{{ receipt.projectName ?? "—" }}
+            >{{ pickI18n(receipt.projectName, receipt.projectNameI18n, getLocale()) || "—" }}
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.clientUnit") }}</span
-            >{{ receipt.clientUnit ?? "—" }}
+            >{{ pickI18n(receipt.clientUnit, receipt.clientUnitI18n, getLocale()) || "—" }}
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.buildingUnit") }}</span
-            >{{ receipt.buildingUnit ?? "—" }}
+            >{{ pickI18n(receipt.buildingUnit, receipt.buildingUnitI18n, getLocale()) || "—" }}
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.supervisorUnit") }}</span
-            >{{ receipt.supervisorUnit ?? "—" }}
+            >{{ pickI18n(receipt.supervisorUnit, receipt.supervisorUnitI18n, getLocale()) || "—" }}
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.constructionUnit") }}</span
-            >{{ receipt.constructionUnit ?? "—" }}
+            >{{
+              pickI18n(receipt.constructionUnit, receipt.constructionUnitI18n, getLocale()) || "—"
+            }}
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.witnessUnit") }}</span
-            >{{ receipt.witnessUnit ?? "—" }}
+            >{{ pickI18n(receipt.witnessUnit, receipt.witnessUnitI18n, getLocale()) || "—" }}
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.witness") }}</span
-            >{{ receipt.witness ?? "—" }}
+            >{{ pickI18n(receipt.witness, receipt.witnessI18n, getLocale()) || "—" }}
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.inspector") }}</span
-            >{{ receipt.inspector ?? "—" }}
+            >{{ pickI18n(receipt.inspector, receipt.inspectorI18n, getLocale()) || "—" }}
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.samplingLocation") }}</span
-            >{{ receipt.samplingLocation ?? "—" }}
+            >{{
+              pickI18n(receipt.samplingLocation, receipt.samplingLocationI18n, getLocale()) || "—"
+            }}
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.receivedBy") }}</span
-            >{{ receipt.receivedBy }}
+            >{{ pickI18n(receipt.receivedBy, receipt.receivedByI18n, getLocale()) }}
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.reportCategory") }}</span
@@ -149,11 +154,11 @@ function alertError(msg: string): void {
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.testCategory") }}</span
-            >{{ receipt.testCategory }}
+            >{{ pickI18n(receipt.testCategory, receipt.testCategoryI18n, getLocale()) }}
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.sampleSource") }}</span
-            >{{ receipt.sampleSource }}
+            >{{ pickI18n(receipt.sampleSource, receipt.sampleSourceI18n, getLocale()) }}
           </div>
           <div>
             <span class="text-muted-foreground">{{ t("receiptDetail.contractId") }}</span
