@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- docs(i18n): **refdata-i18n 五语验收截图入正式区（2026-12-30，Task 14 Step 3 收尾补落，镜像 nextjs 同批）**——`docs/screenshots/i18n-<locale>-<page>.png` 30 张（五语 × 六页；slug 回退命名，工程设施无 fn ID）。来源=lab e2e `_work/refdata-i18n-tour/`。兄弟仓同步清单：react/angular/nextjs 同批同形。
+
 - feat(i18n): **②UI 字典 dictVerdict——verdict 闭集枚举映射与数据录入卡片接线（2026-12-30，refdata-i18n Task 12，镜像 react 正典 1205ce0）**——`src/i18n/inner-verdict-messages.ts`（verdict.pass/fail 六语，react 逐字复制）+ `src/i18n/dict-verdict.ts`（`dictVerdict(value, locale)` 闭集映射：合格/符合→pass、不合格/不符合→fail，未知值原样回退不抛错）+ inner-messages 合并 + index 导出。**vue 接线面=数据录入 model 卡片**（react 的报告页 verdict 已走 `flow.result.*` 键本就字典化，无需接；台账 Ruling）：`StrengthCardBase`/`CementCompressCard`/`RebarMechNumericCard`/`RebarWeldingTensileCard` 增 `verdictDisplay` computed（getLocale() 读 core ref 天然响应式），`SoilCompactionDegreeCard` 行内 `dictVerdict(r.verdict, getLocale())`；**手选输入侧保持 zh 值**（MANUAL_VERDICTS/VERDICT_OPTIONS 是写库闭集非展示面，DefaultParamCard/RebarWeldingBendCard 零展示位不接）。TDD：`tests/lib/dict-verdict.test.ts` 3 例（guard 自动入红 → gate L4 红证 → 出红区 → 实现 3/3 绿）。门 L0-L5 exit 0。兄弟仓同步清单：nextjs/angular/react-native 同批镜像。
 
 - feat(i18n): **参考数据五语取值 P1b——pickI18n 内核件与业务面组件接线（2026-12-30，refdata-i18n ①数据孪生 Task 9 vue 段补账）**——`src/i18n/pick-i18n.ts`（镜像 react/nextjs 正典同款：`pickI18n(value, i18n, locale)`=i18n?.[locale] ?? value ?? ""，不跨语言回退）+ 接线四组件列表列 label/unit 取值：`CategoryDictList`/`CalculationMethodList`/`InspectionCapabilityList`/`ReportNameList`（locale 走 ambient getLocale()）。测试：`tests/lib/i18n/pick-i18n.test.ts` + `tests/features/inspection-capability/refdataI18n.dom.test.ts`。本段工作随 Task 9 批完成但当时未落仓 commit（suite gitlink d92d216 只入 angular/RN/nextjs），本 commit 补账；vue param-interfaces 仅 code 列零接线点（台账 Ruling 在案）。
