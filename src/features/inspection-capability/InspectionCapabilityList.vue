@@ -1022,7 +1022,7 @@ function cellOf(item: ListItem, idx: number): string {
                 <SelectContent>
                   <SelectItem value="__none__">未选择</SelectItem>
                   <SelectItem v-for="s in specialtyOptions" :key="s.code" :value="s.code">
-                    {{ s.code }} {{ s.name }}
+                    {{ s.code }} {{ pickI18n(s.name, s.nameI18n, getLocale()) }}
                   </SelectItem>
                 </SelectContent>
               </Select>

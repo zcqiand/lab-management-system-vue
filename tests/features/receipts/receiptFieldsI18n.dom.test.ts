@@ -11,6 +11,7 @@ import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { flushPromises } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { mountWithProviders } from "../../helper";
+import { openSelect } from "../../selectInteraction";
 import { DEFAULT_LOCALE, setLocale } from "@/i18n";
 
 const RECEIPT_ROW = {
@@ -21,16 +22,33 @@ const RECEIPT_ROW = {
   commissionDate: "2026-07-01",
   categoryCode: "RN01",
   projectName: "工程项目甲",
+  projectNameI18n: { en: "Project A" },
   clientUnit: "委托单位甲",
+  clientUnitI18n: { en: "Client Unit A" },
   testCategory: "见证取样",
   testCategoryI18n: { en: "Witness sampling" },
   sampleSource: "施工送检",
   receivedBy: "收样员甲",
   receivedByI18n: { en: "Receiver A" },
+  assigneeName: "检测员甲",
+  assigneeNameI18n: { en: "Assignee A" },
   flowStatus: "receiving",
   flowHistory: [],
   createdAt: "2026-07-01T00:00:00Z",
   updatedAt: "2026-07-01T00:00:00Z",
+};
+
+// 新建/编辑弹窗合同下拉源（Contract.projectNameI18n 孪生面）
+const CONTRACT = {
+  id: "CONTRACT-I18N",
+  tenantId: "TENANT-001",
+  contractCode: "HT-I18N-001",
+  projectName: "工程项目甲",
+  projectNameI18n: { en: "Project A" },
+  clientUnit: "委托单位甲",
+  clientUnitI18n: { en: "Client Unit A" },
+  constructionUnit: "施工单位甲",
+  status: "active",
 };
 
 // 详情面：正典 12 字段 + vue 独有 projectName，全带 en 孪生
@@ -76,6 +94,7 @@ function installAdapters(): void {
     const u = String(url);
     if (u.includes("/api/receipts/RECEIPT-I18N")) return { data: RECEIPT_DETAIL } as never;
     if (u.includes("/api/receipts")) return { data: wrap([RECEIPT_ROW]) } as never;
+    if (u.includes("/api/contracts")) return { data: wrap([CONTRACT]) } as never;
     return { data: wrap([]) } as never;
   });
 }
@@ -125,7 +144,7 @@ async function mountDetail() {
 }
 
 describe("接样列表孪生列接线（refdata-i18n en 残留收口③）", () => {
-  it("locale=en：Test Category 列渲染英文孪生，基列不出现", async () => {
+  it("locale=en：projectName/clientUnit/Test Category 列渲染英文孪生，基列不出现", async () => {
     const { default: ReceiptsList } = await import("@/features/receipts/ReceiptsList.vue");
     const wrapper = mountWithProviders(ReceiptsList, { global: MOUNT_GLOBAL });
     await flushPromises();
@@ -134,7 +153,11 @@ describe("接样列表孪生列接线（refdata-i18n en 残留收口③）", () 
     await nextTick();
 
     expect(wrapper.text()).toContain("Witness sampling");
+    expect(wrapper.text()).toContain("Project A");
+    expect(wrapper.text()).toContain("Client Unit A");
     expect(wrapper.text()).not.toContain("见证取样");
+    expect(wrapper.text()).not.toContain("工程项目甲");
+    expect(wrapper.text()).not.toContain("委托单位甲");
   });
 
   it("zh-CN：基列直出（孪生无 zh-CN 键天然回落）", async () => {
@@ -143,7 +166,32 @@ describe("接样列表孪生列接线（refdata-i18n en 残留收口③）", () 
     await flushPromises();
 
     expect(wrapper.text()).toContain("见证取样");
+    expect(wrapper.text()).toContain("工程项目甲");
+    expect(wrapper.text()).toContain("委托单位甲");
     expect(wrapper.text()).not.toContain("Witness sampling");
+    expect(wrapper.text()).not.toContain("Project A");
+  });
+
+  it("locale=en：新建弹窗合同下拉 option 渲染英文孪生（合同 code + projectName 经 pickI18n）", async () => {
+    const { default: ReceiptsList } = await import("@/features/receipts/ReceiptsList.vue");
+    const wrapper = mountWithProviders(ReceiptsList, { global: MOUNT_GLOBAL });
+    await flushPromises();
+
+    setLocale("en");
+    await nextTick();
+
+    // 开新建弹窗 → 打开合同下拉 → 断言 option 文本（reka-ui portal 内容才挂 option）
+    // en 下按钮文本走目录词，锚 data-fn 定位（locale 无关）
+    const createBtn = wrapper.find('button[data-fn="M03.F01.I03"]');
+    expect(createBtn).toBeTruthy();
+    await createBtn!.trigger("click");
+    await flushPromises();
+    const contractTrigger = wrapper.find('button[role="combobox"][aria-label="所属合同 *"]');
+    expect(contractTrigger.exists()).toBe(true);
+    await openSelect(contractTrigger.element);
+    const options = wrapper.findAll('[role="option"]').map((o) => o.text());
+    expect(options.some((t) => t.includes("HT-I18N-001") && t.includes("Project A"))).toBe(true);
+    expect(options.some((t) => t.includes("工程项目甲"))).toBe(false);
   });
 });
 
@@ -170,10 +218,12 @@ describe("接样单详情孪生字段接线（refdata-i18n en 残留收口④）
     expect(text).toContain("Receiver A");
     expect(text).toContain("Commissioned sampling");
     expect(text).toContain("Client delivered");
+    expect(text).toContain("Assignee A");
     expect(text).not.toContain("工程项目甲");
     expect(text).not.toContain("委托单位甲");
     expect(text).not.toContain("见证人甲");
     expect(text).not.toContain("见证取样");
+    expect(text).not.toContain("检测员甲");
   });
 
   it("zh-CN：基列直出（孪生无 zh-CN 键天然回落）", async () => {
@@ -186,7 +236,9 @@ describe("接样单详情孪生字段接线（refdata-i18n en 残留收口④）
     expect(text).toContain("工程项目甲");
     expect(text).toContain("委托单位甲");
     expect(text).toContain("见证取样");
+    expect(text).toContain("检测员甲");
     expect(text).not.toContain("Project A");
     expect(text).not.toContain("Client Unit A");
+    expect(text).not.toContain("Assignee A");
   });
 });

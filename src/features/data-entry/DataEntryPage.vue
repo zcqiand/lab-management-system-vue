@@ -21,6 +21,8 @@ import {
   testRecordsUpdateTestRecord,
 } from "@/api/endpoints/test-records/test-records";
 import type { InspectionParameter, Sample, SampleReceipt, TestRecord } from "@/api/endpoints/model";
+import { getLocale } from "@/i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 import PageHeader from "@/components/app/PageHeader.vue";
 import Button from "@/components/ui/Button.vue";
 import Dialog from "@/components/ui/Dialog.vue";
@@ -228,9 +230,14 @@ function onParamChange(patch: Partial<TestRecord>): void {
                 {{ r.commissionCode }}
               </router-link>
             </TableCell>
-            <TableCell class="px-4 py-2">{{ r.projectName ?? "—" }}</TableCell>
+            <TableCell class="px-4 py-2">
+              {{ pickI18n(r.projectName, r.projectNameI18n, getLocale()) || "—" }}
+            </TableCell>
             <!-- 人员列回退链：取消任务后 assigneeName=""（空串非 nullish），|| 才回退（react TaskAssignmentList L147 同款）；日期/状态列仅 nullish 回退保持 ?? -->
-            <TableCell class="px-4 py-2">{{ r.assigneeName || "—" }}</TableCell>
+            <!-- refdata-i18n 孪生消费点：人员列经 pickI18n 按 locale 取值（回退链语义不变） -->
+            <TableCell class="px-4 py-2">
+              {{ pickI18n(r.assigneeName, r.assigneeNameI18n, getLocale()) || "—" }}
+            </TableCell>
             <TableCell class="px-4 py-2">{{ r.plannedTestDate ?? "—" }}</TableCell>
             <TableCell class="px-4 py-2 text-xs">
               {{ FLOW_STAGE_LABELS[r.flowStatus] ?? r.flowStatus }}

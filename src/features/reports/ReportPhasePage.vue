@@ -35,7 +35,8 @@ import TableHead from "@/components/ui/TableHead.vue";
 import TableHeader from "@/components/ui/TableHeader.vue";
 import TableRow from "@/components/ui/TableRow.vue";
 import PageLoading from "@/components/app/PageLoading.vue";
-import { t } from "@/i18n";
+import { t, getLocale } from "@/i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 import { flowStageLabel } from "@/lib/flow-labels";
 
 // 类型走 orval 生成物（src/api/endpoints/model）——SSOT 是 shared TypeSpec。
@@ -249,7 +250,9 @@ function alertError(msg: string): void {
                 {{ r.commissionCode }}
               </router-link>
             </TableCell>
-            <TableCell class="px-4 py-2">{{ r.projectName ?? "—" }}</TableCell>
+            <TableCell class="px-4 py-2">
+              {{ pickI18n(r.projectName, r.projectNameI18n, getLocale()) || "—" }}
+            </TableCell>
             <TableCell class="px-4 py-2">
               {{
                 r.result === "pass"

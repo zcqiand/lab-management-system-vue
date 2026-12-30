@@ -180,7 +180,7 @@ function alertError(msg: string): void {
           </div>
           <div v-if="receipt.assigneeName">
             <span class="text-muted-foreground">{{ t("receiptDetail.assignee") }}</span
-            >{{ receipt.assigneeName }}
+            >{{ pickI18n(receipt.assigneeName, receipt.assigneeNameI18n, getLocale()) }}
           </div>
           <div v-if="receipt.plannedTestDate">
             <span class="text-muted-foreground">{{ t("receiptDetail.plannedTestDate") }}</span

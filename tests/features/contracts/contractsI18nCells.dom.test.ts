@@ -8,8 +8,19 @@ import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { flushPromises } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { mountWithProviders } from "../../helper";
+import { openSelect } from "../../selectInteraction";
 import { DEFAULT_LOCALE, setLocale } from "@/i18n";
 import ContractsList from "@/features/contracts/ContractsList.vue";
+
+// 新建弹窗专项下拉源（InspectionSpecialty.nameI18n 孪生面）
+const SPECIALTY = {
+  id: "SP01",
+  code: "SP01",
+  name: "建筑材料及构配件",
+  nameI18n: { en: "Construction materials and components" },
+  sortOrder: 1,
+  enabled: true,
+};
 
 const CONTRACT = {
   id: "CONTRACT-I18N",
@@ -46,7 +57,8 @@ function installAdapters(): void {
   vi.mocked(axios.get).mockImplementation(async (url: string) => {
     const u = String(url);
     if (u.includes("/api/contracts")) return { data: wrap([CONTRACT]) } as never;
-    // 专项下拉源软降级：空选项不拦主列表
+    if (u.includes("/api/inspection/specialties")) return { data: wrap([SPECIALTY]) } as never;
+    // 其余下拉源软降级：空选项不拦主列表
     return { data: wrap([]) } as never;
   });
 }
@@ -93,5 +105,31 @@ describe("合同列表孪生列接线（refdata-i18n en 残留收口②）", () 
     expect(wrapper.text()).toContain("见证人甲");
     expect(wrapper.text()).not.toContain("Project A");
     expect(wrapper.text()).not.toContain("Client Unit A");
+  });
+
+  it("locale=en：新建弹窗检测专项下拉 option 渲染英文孪生，基列不出现", async () => {
+    const wrapper = mountWithProviders(ContractsList, { global: MOUNT_GLOBAL });
+    await flushPromises();
+
+    setLocale("en");
+    await nextTick();
+
+    // 开新建弹窗 → 打开检测专项下拉（弹窗内第一个 combobox；「未选择」placeholder
+    // 走目录词，en 下文本非字面量，故按 DOM 序定位——specialty 在 status 之前）
+    // en 下按钮文本走目录词，锚 data-fn 定位（locale 无关）
+    const createBtn = wrapper.find('button[data-fn="M02.F01.I02"]');
+    expect(createBtn).toBeTruthy();
+    await createBtn!.trigger("click");
+    await flushPromises();
+    const dialog = wrapper.find('[role="dialog"]');
+    expect(dialog.exists()).toBe(true);
+    const combo = dialog.findAll('button[role="combobox"]')[0];
+    expect(combo).toBeTruthy();
+    await openSelect(combo!.element);
+    const options = wrapper.findAll('[role="option"]').map((o) => o.text());
+    expect(options.some((t) => t.includes("SP01") && t.includes("Construction materials"))).toBe(
+      true,
+    );
+    expect(options.some((t) => t.includes("建筑材料及构配件"))).toBe(false);
   });
 });

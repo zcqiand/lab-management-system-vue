@@ -161,4 +161,30 @@ describe("能力页左树/筛选下拉/join 聚合列 i18n 接线（refdata-i18n
     expect(wrapper.text()).not.toContain("Construction materials and components");
     expect(wrapper.text()).not.toContain("Cement");
   });
+
+  it("objects 页 locale=en：新建弹窗检测专项下拉 option 渲染英文孪生，基列不出现", async () => {
+    const wrapper = mountWithProviders(InspectionCapabilityList, {
+      props: { resource: "objects" },
+    });
+    await flushPromises();
+
+    setLocale("en");
+    await nextTick();
+
+    // 开新建弹窗 → 打开检测专项编码下拉（__none__ sentinel 项文本=「未选择」）
+    const createBtn = wrapper.findAll("button").find((b) => b.text() === "新建检测项目");
+    expect(createBtn).toBeTruthy();
+    await createBtn!.trigger("click");
+    await flushPromises();
+    const combo = wrapper
+      .findAll('button[role="combobox"]')
+      .find((el) => el.text().includes("未选择"));
+    expect(combo).toBeTruthy();
+    await openSelect(combo!.element);
+    const options = wrapper.findAll('[role="option"]').map((o) => o.text());
+    expect(options.some((t) => t.includes("SP01") && t.includes("Construction materials"))).toBe(
+      true,
+    );
+    expect(options.some((t) => t.includes("建筑材料及构配件"))).toBe(false);
+  });
 });

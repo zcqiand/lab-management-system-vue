@@ -312,8 +312,12 @@ function alertError(msg: string): void {
                 {{ r.commissionCode }}
               </router-link>
             </TableCell>
-            <TableCell class="px-4 py-2">{{ r.projectName ?? "—" }}</TableCell>
-            <TableCell class="px-4 py-2">{{ r.clientUnit ?? "—" }}</TableCell>
+            <TableCell class="px-4 py-2">
+              {{ pickI18n(r.projectName, r.projectNameI18n, getLocale()) || "—" }}
+            </TableCell>
+            <TableCell class="px-4 py-2">
+              {{ pickI18n(r.clientUnit, r.clientUnitI18n, getLocale()) || "—" }}
+            </TableCell>
             <!-- refdata-i18n 孪生消费点：Test Category 列经 pickI18n 按 locale 取值 -->
             <TableCell class="px-4 py-2">
               {{ pickI18n(r.testCategory, r.testCategoryI18n, getLocale()) }}
@@ -390,7 +394,9 @@ function alertError(msg: string): void {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="c in contracts" :key="c.id" :value="c.id">
-                  {{ c.contractCode }}　{{ c.projectName }}
+                  {{ c.contractCode }}　{{
+                    pickI18n(c.projectName, c.projectNameI18n, getLocale())
+                  }}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -488,7 +494,9 @@ function alertError(msg: string): void {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="c in contracts" :key="c.id" :value="c.id">
-                  {{ c.contractCode }}　{{ c.projectName }}
+                  {{ c.contractCode }}　{{
+                    pickI18n(c.projectName, c.projectNameI18n, getLocale())
+                  }}
                 </SelectItem>
               </SelectContent>
             </Select>
