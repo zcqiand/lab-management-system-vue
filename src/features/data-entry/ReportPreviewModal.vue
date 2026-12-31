@@ -67,6 +67,8 @@ import {
   type OrgInfo,
 } from "./reportTemplateData";
 import { PDF_TEMPLATES } from "@/data/templates/manifests";
+import { ORG_INFO } from "./org-info";
+import { useI18n } from "@/i18n/use-i18n";
 import { env } from "@/lib/env";
 import { TOKEN_STORAGE_KEYS } from "@/api/contracts";
 
@@ -125,6 +127,7 @@ async function assertPrintOk(res: Response): Promise<void> {
 async function renderPdfViaPrintService(opts: {
   basename: string;
   flat: Record<string, unknown>;
+  locale: string;
   isCancelled: () => boolean;
 }): Promise<Blob | null> {
   const manifestRes = await printFetch("/api/print/templates");
@@ -153,7 +156,8 @@ async function renderPdfViaPrintService(opts: {
 
   const renderRes = await printFetch("/api/print/render", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    // Accept-Language：print 侧按头选模板语种（四仓镜像批 2026-12-31，仅 render 带头）
+    headers: { "Content-Type": "application/json", "Accept-Language": opts.locale },
     body: JSON.stringify({ templateCode, fields }),
   });
   await assertPrintOk(renderRes);
@@ -176,6 +180,10 @@ const props = defineProps<{
   receipt: SampleReceipt;
   onClose: () => void;
 }>();
+
+// 语种面（四仓镜像批 2026-12-31）：报告预览的 AL 头与 ORG_INFO 机构名随 UI 语种；
+// locale 入 watch 源（弹窗开着切语种 → 预览整链重跑，对位 nextjs effect deps）。
+const { locale } = useI18n();
 
 // 弹窗开合受控由父组件的 `open` prop 决定；父组件的 `onClose` 是回调
 //（旧版手写 overlay 时代形状，ReceiptDetail @close 转发）。
@@ -227,6 +235,7 @@ async function renderPreview(opts: {
   samples: Sample[];
   records: TestRecord[];
   org: OrgInfo | null;
+  locale: string;
   receipt: SampleReceipt;
   setPdfBlobUrl: (url: string) => void;
   isCancelled: () => boolean;
@@ -256,6 +265,7 @@ async function renderPreview(opts: {
   const blob = await renderPdfViaPrintService({
     basename,
     flat: flat as Record<string, unknown>,
+    locale: opts.locale,
     isCancelled: opts.isCancelled,
   });
   if (opts.isCancelled() || !blob) return;
@@ -266,7 +276,7 @@ async function renderPreview(opts: {
 // 样品/记录取数 → ext 补录判定 → renderPreview。错误统一 catch 设 error 态
 //（fail-fast，不吞）。blob URL 生命周期：watch 重跑（换单）或关闭/卸载时 revoke。 ——
 watch(
-  () => [props.open, props.receipt] as const,
+  () => [props.open, props.receipt, locale.value] as const,
   (_v, _old, onCleanup) => {
     if (!props.open) return;
     let cancelled = false;
@@ -291,7 +301,9 @@ watch(
         }
         noTemplate.value = false;
         // 样品并发拉取；检测记录按样品归集（见 recordsOfSamples）。
-        // 机构信息：契约无 org-info 端点（GAP），org 恒 null，模板机构字段留空。
+        // 机构信息（本地常量，契约无 org-info 端点——见 org-info.ts 头注释）：
+        // 随 UI 语种取对应译名，模板机构栏不再留空（四仓镜像批 2026-12-31）。
+        const org: OrgInfo = ORG_INFO[locale.value];
         const samples = await samplesListSamples({
           receiptId: props.receipt.id,
           page: 1,
@@ -300,7 +312,6 @@ watch(
           .then((r) => r.data.items ?? [])
           .catch(() => [] as Sample[]);
         const records = await recordsOfSamples(samples.map((s) => s.id));
-        const org: OrgInfo | null = null;
 
         // 类别级扩展属性补录决策：当前类别若有 extFields 且首个样品未覆盖，
         // 弹窗先开；保存后再继续渲染。
@@ -327,6 +338,7 @@ watch(
           samples,
           records,
           org,
+          locale: locale.value,
           receipt: props.receipt,
           setPdfBlobUrl,
           isCancelled: () => cancelled,
@@ -353,13 +365,14 @@ async function handleExtSubmit(mergedExt: Record<string, string>): Promise<void>
     loading.value = true;
     await samplesUpdateSampleExt(target.id, { ext: mergedExt });
     const updatedSamples: Sample[] = [{ ...target, ext: mergedExt }];
-    // 重新拉一次该样品的 records（org 契约无端点，恒 null——见主装载链注释）。
+    // 重新拉一次该样品的 records（org 契约无端点——见主装载链注释）。
     const records = await recordsOfSamples(updatedSamples.map((s) => s.id));
     await renderPreview({
       categoryCode: props.receipt.categoryCode,
       samples: updatedSamples,
       records,
-      org: null,
+      org: ORG_INFO[locale.value],
+      locale: locale.value,
       receipt: props.receipt,
       setPdfBlobUrl,
       isCancelled: () => false,
