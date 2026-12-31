@@ -1294,11 +1294,14 @@
         "[M03.F09.I03] PDF_TEMPLATES 未登记的模板（999 占位）：显式「模板未登记」，不出 iframe（禁前缀推导兜底）",
         "[M03.F09.I03] RN 无 templatePath → 「暂无报告模板」分支（不走 print、不报错）",
         "[M03.F09.I03] print 上游 503 → 弹窗显式报错「打印服务不可达」（不静默降级、不出 iframe）",
+        "[M03.F09.I03] setLocale('en') 后开弹窗：AL 头 en 且 jgmc 为英文机构名",
         "[M03.F09.I03] 关闭弹窗后 blob URL 被 revoke（防泄漏）",
+        "[M03.F09.I03] 弹窗开着切 en：预览整链重跑，第二次 render 带新头与新 jgmc（locale 入 watch 面）",
         "[M03.F09.I03] 报错态（登记面外模板）点「打印」：无操作，不降级整页 window.print()",
         "[M03.F09.I03] 接样单详情：报告预览按钮开弹窗",
         "[M03.F09.I03] 登记面内（110）但 print manifest 无登记：显式「模板未登记」（print 登记面是第二道门）",
-        "[M03.F09.I03] 试点模板：三步链直连 print → 渲染 iframe（blob URL），render 载荷带 templateCode 且 Bearer 透传"
+        "[M03.F09.I03] 试点模板：三步链直连 print → 渲染 iframe（blob URL），render 载荷带 templateCode 且 Bearer 透传",
+        "[M03.F09.I03] 默认 zh-CN：render 请求带 Accept-Language: zh-CN 且 jgmc 为中文机构名；templates/schema 不带该头"
       ],
       "entry": [
         "src/features/data-entry/ReportPreviewModal.vue",
