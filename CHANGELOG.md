@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- **shared 5.147 分页 @doc 校准镜像（2027-01-01，shared 0888649）**：gen-shared regen
+  生成物（op/model 描述注释面漂移，纯描述零线格式）；shared 侧通用 `Page<T>` 中性化 +
+  切片域 8 op 语义落定见 shared CHANGELOG 正典条。
+
+
 - feat(print-al): **报告预览链 Accept-Language + ORG_INFO 六语镜像（2026-12-31，四仓镜像波①，正典=lab-nextjs 六语化批 v0.4.0-20261231）**——①print render 请求始终带 `Accept-Language: <当前 UI locale>`（zh-CN 也带，与 nextjs 逐字节同形；仅 render 步带，templates/schema 两步不带），print 侧按头选模板语种；②机构信息 `ORG_INFO: Record<Locale, OrgInfo>` 六语常量（`src/features/data-entry/org-info.ts`，nextjs 逐字拷贝仅 import 行适配；zh-CN=原单例值逐字保真，译名用户批 2026-12-31），`ReportPreviewModal` 机构栏随 UI 语种出对应译名，替换原 `org = null` 恒空缺口；locale 入 watch 源（弹窗开着切语种整链重跑）。接线：`renderPdfViaPrintService`/`renderPreview` 链参数加 `locale`，两调用点（主渲染 + ext 重渲）传 `ORG_INFO[locale.value]`。测试 `tests/features/data-entry/reportPreviewLocale.dom.test.ts` 3 例 red-first（fnTest M03.F09.I03；AL 头捕获仅 render 分支 + templates/schema 键面无外溢断言 + 开窗切语种二渲断言；**测试卫生教训**：locale 入 watch 源后 attachTo 残留 wrapper 会在下用例 setLocale 时重跑渲染污染共享捕获数组——afterEach 必须 unmount 本文件全部 wrapper，否则③首渲计数 3≠1 假红）。契约零改动（print 侧上批已钉），兄弟仓同步清单：react/angular/flutter 四仓镜像批进行中。
 
 - docs(i18n): **五语验收截图 B 案复拍重分发（2026-12-30，用户实付「i18n-en-contracts.png 数据行仍有中文」）**——`docs/screenshots/i18n-<locale>-<page>.png` 30 张全量覆盖。旧批截图用 base alice+孪生路径（A 案），en 语下数据行仍是中文基列；本批经用户裁定改 **B 案 per-locale 用户路径**复拍：每 locale 登 alice-<suffix>（en/tw/ja/de/es）→ acme-<locale> 语言租户 → 语言副本行（译文住基列、孪生 NULL 属预期）。tour 同批修：per-locale 登录 + context locale 配对（AL 头由浏览器承担）+ 锚表改副本行基列真值（基行孪生列与副本行基列译文分叉实证四面：en Building≠Construction、de Baumaterialien≠Baustoffe、ja、parameters-en，搜孪生文本在副本行集合三路全不中=空）。数据行语言=租户语言 ✓；**UI chrome 语言=内页六语波镜像挂账面（angular 尤显），非本批范围**。伴随收口：nextjs schema 陈旧重 pull（孪生列进 Drizzle，A 案同批修通）。
